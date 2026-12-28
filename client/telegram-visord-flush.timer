@@ -1,0 +1,11 @@
+# telegram-visord-notify: flush the tv-send queue once a minute.
+[Unit]
+Description=telegram-visord: flush the alert queue once a minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # the same Python as the image (Containerfile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: python:3.13-slim
+    services:
+      redis:
+        image: redis:8-alpine
+    env:
+      TV_TEST_REDIS: redis:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Redis settings the gateway expects (maxmemory + volatile-ttl)
+        run: |
+          python3 -c "from telegram_visord.resp import Redis; r = Redis('redis', 6379); r.execute('CONFIG', 'SET', 'maxmemory', '100mb'); r.execute('CONFIG', 'SET', 'maxmemory-policy', 'volatile-ttl')"
+      - name: Tests (fake Telegram; fake and live Redis)
+        run: python3 -m unittest discover -s tests -v
+
+  client-py38:
+    # the oldest Python the tv-send client supports (README: 3.8+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: python:3.8-slim@sha256:1d52838af602b4b5a831beb13a0e4d073280665ea7be7f69ce2382f29c5a613f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: tv-send tests on Python 3.8
+        run: python3 -m unittest tests.test_client -v
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        run: shellcheck deploy.sh client/install.sh
+      - name: Syntax
+        run: python3 -m py_compile client/tv-send tools/grafana-dashboard.py tools/grafana-alert-rules.py
+      - name: Grafana generators print valid JSON
+        run: |
+          python3 tools/grafana-dashboard.py --print | python3 -m json.tool > /dev/null
+          python3 tools/grafana-alert-rules.py --print | python3 -m json.tool > /dev/null
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image (the tests run inside the build)
+        run: docker build -t telegram-visord-notify:ci -f Containerfile .
+      - name: The image starts and checks its settings
+        run: |
+          docker run --rm -e TV_CHAT_ID=-1001234567890 -e TV_BOT_MAIN="123456:$(printf 'A%.0s' $(seq 35))" \
+            -e TV_CLIENT_SERVER1="MAIN|server1|$(printf %s ci-key | sha256sum | cut -d' ' -f1)" \
+            telegram-visord-notify:ci check-config core
+          docker run --rm -e TV_CORE_URL=http://192.0.2.10:9890 \
+            -e TV_CLIENT_PC1="MAIN|pc1|$(printf %s ci-key | sha256sum | cut -d' ' -f1)" \
+            telegram-visord-notify:ci check-config relay

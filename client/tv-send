@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""tv-send - client of telegram-visord-notify for servers and PCs. Standard library only, Python 3.8+.
+
+Services hand their alerts to the gateway instead of each of them writing to Telegram itself.
+  TV_URL is the core (for example http://192.0.2.10:9890 over a private network) or a relay
+  (for example https://alerts.example.com for machines that cannot reach the core).
+Gateway unreachable -> the message waits in /var/lib/telegram-visord/spool (up to 200, one day) and is sent in order
+(timer telegram-visord-flush, once a minute). If TV_FALLBACK_AFTER > 0 (e.g. 600) and a message waits longer, it goes
+straight to Telegram with the host's own bot from TV_FALLBACK_ENV (default /etc/container-notify.env: TG_BOT_TOKEN,
+TG_CHAT_ID, HOST_LABEL) with the note «мимо визора» (bypassed the gateway). TV_FALLBACK_AFTER=0 - only wait.
+
+Usage:
+  echo "<b>text</b>" | tv-send -s hw-error-notify -l crit
+  tv-send -s my-backup -l info -t "12 packages updated"
+    -l crit|warn|info   severity (default warn; info - silent)
+    -q / --loud         silent / with sound (overrides -l)
+    -d KEY              dedup: a second message with the same key within --dedup-ttl (600 s) is not sent
+    -H HOST             label on behalf of another host (only for clients with override)
+    -T TOPIC            INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (default - by service name)
+    --markup JSON       inline buttons: {"inline_keyboard":[[{"text":"...","url":"..."}]]}
+  tv-send --flush | --status | --test
+Exit codes: 0 - sent or queued; 1 - no settings; 2 - bad request (400/413, bad arguments)
+  or the gateway does not know TV_TOKEN (401/403: not queued; sent directly if the fallback is configured).
+Settings: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
+"""
+
+import argparse
+import fcntl
+import html
+import itertools
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+VERSION = "0.1.1"
+CONF = os.environ.get("TV_CONF", "/etc/telegram-visord.env")
+FALLBACK_ENV = os.environ.get("TV_FALLBACK_ENV", "/etc/container-notify.env")
+SPOOL = os.environ.get("TV_SPOOL", "/var/lib/telegram-visord/spool")
+SPOOL_MAX = 200
+TTL = 86400
+_SEQ = itertools.count()
+TOKEN_RE = re.compile(r"\d{5,12}:[A-Za-z0-9_-]{30,}")
+
+
+def err(msg):
+    print("tv-send: " + TOKEN_RE.sub("<token>", str(msg)), file=sys.stderr)
+
+
+def read_env(path):
+    d = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if "=" in line and not line.startswith("#"):
+                    k, v = line.split("=", 1)
+                    d[k.replace("export ", "").strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return d
+
+
+def post(url, token, payload, timeout=10):
+    req = urllib.request.Request(url.rstrip("/") + "/v1/send", data=json.dumps(payload, ensure_ascii=False).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, e.read()
+        except OSError:
+            return e.code, b""
+    except (OSError, ValueError) as e:
+        return 0, str(e).encode()
+
+
+def direct(payload, waited, why=None):
+    """Fallback around the gateway: the host's bot from TV_FALLBACK_ENV. -> True if Telegram accepted it."""
+    env = read_env(FALLBACK_ENV)
+    tok, chat = env.get("TG_BOT_TOKEN", ""), env.get("TG_CHAT_ID", "")
+    if not tok or not chat:
+        return False
+    label = payload.get("host") or env.get("HOST_LABEL", os.uname().nodename)
+    why = why or "недоступен %d мин" % round(waited / 60)
+    text = payload["text"].rstrip() + "\n\n<i>%s · %s · ⚠️ мимо визора (%s)</i>" % (
+        html.escape(payload["service"]), html.escape(label), html.escape(why))
+    body = {"chat_id": chat, "text": text[:4096], "parse_mode": "HTML", "disable_web_page_preview": True,
+            "disable_notification": bool(payload.get("silent", payload.get("level") == "info"))}
+    if payload.get("reply_markup"):
+        body["reply_markup"] = payload["reply_markup"]
+    req = urllib.request.Request("https://api.telegram.org/bot%s/sendMessage" % tok,
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        return e.code in (400, 413)  # the message itself does not fit - do not try again
+    except (OSError, ValueError):
+        return False
+
+
+class Spool:
+    # Writing to the queue takes no lock (unique names, tmp + rename); only flushing takes a lock, and a
+    # non-blocking one: if it is busy, another process is already flushing. (Holding flock during network
+    # requests made parallel senders wait for minutes while the gateway was down.)
+    def __init__(self):
+        os.makedirs(SPOOL, mode=0o700, exist_ok=True)
+
+    def files(self):
+        return sorted(f for f in os.listdir(SPOOL) if f.endswith(".json"))
+
+    def put(self, payload):
+        # nanoseconds + counter: order by name = order of sending (milliseconds+random mixed the order up)
+        name = "%020d-%06d.json" % (time.time_ns(), next(_SEQ) % 1000000)
+        tmp = os.path.join(SPOOL, name + ".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, os.path.join(SPOOL, name))
+        files = self.files()
+        for old in files[: max(0, len(files) - SPOOL_MAX)]:
+            self.rm(old)
+            err("queue full - dropped the oldest %s" % old)
+
+    def rm(self, name):
+        try:
+            os.unlink(os.path.join(SPOOL, name))
+        except OSError:
+            pass
+
+    def flush(self, conf):
+        """-> how many are left in the queue (None - another process is already flushing)."""
+        with open(os.path.join(SPOOL, ".lock"), "a") as lockf:
+            try:
+                fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return None
+            return self._flush(conf)
+
+    def _flush(self, conf):
+        url, token = conf.get("TV_URL", ""), conf.get("TV_TOKEN", "")
+        fb_after = int(conf.get("TV_FALLBACK_AFTER", "0") or 0)
+        now = time.time()
+        for name in self.files():
+            age = now - int(name.split("-", 1)[0]) / 1e9
+            path = os.path.join(SPOOL, name)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    payload = json.load(f)
+            except (OSError, ValueError):
+                self.rm(name)
+                continue
+            if age > TTL:
+                self.rm(name)
+                err("dropped as expired (older than a day): %s" % payload.get("service"))
+                continue
+            code, _ = post(url, token, payload) if url and token else (0, b"")
+            if 200 <= code < 300 or code in (400, 413):
+                if code in (400, 413):
+                    err("the gateway rejected message %s (%d) - dropped" % (payload.get("service"), code))
+                self.rm(name)
+                continue
+            if code in (401, 403):  # key rejected - no point in waiting: send directly (if configured) or drop
+                if not direct(payload, age, "визор не принял ключ"):
+                    err("the gateway rejected TV_TOKEN (%d) - message %s dropped" % (code, payload.get("service")))
+                self.rm(name)
+                continue
+            if fb_after > 0 and age >= fb_after and direct(payload, age):
+                self.rm(name)
+                continue
+            break  # gateway unreachable - keep the order, wait for the next run
+        return len(self.files())
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="tv-send", add_help=True, description="telegram-visord-notify client")
+    ap.add_argument("-s", "--service")
+    ap.add_argument("-l", "--level", choices=("crit", "warn", "info"), default="warn")
+    ap.add_argument("-t", "--text")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("-q", "--silent", action="store_true")
+    g.add_argument("--loud", action="store_true")
+    ap.add_argument("-d", "--dedup")
+    ap.add_argument("--dedup-ttl", type=int, default=600)
+    ap.add_argument("-H", "--host")
+    ap.add_argument("-T", "--topic")
+    ap.add_argument("--markup")
+    ap.add_argument("--flush", action="store_true")
+    ap.add_argument("--status", action="store_true")
+    ap.add_argument("--test", action="store_true")
+    ap.add_argument("--version", action="version", version="tv-send " + VERSION)
+    a = ap.parse_args(argv)
+
+    conf = read_env(CONF)
+    if not conf.get("TV_URL") or not conf.get("TV_TOKEN"):
+        err("no %s (TV_URL, TV_TOKEN)" % CONF)
+        return 1
+
+    if a.status:
+        sp = Spool()
+        files = sp.files()
+        oldest = (time.time() - int(files[0].split("-", 1)[0]) / 1e9) if files else 0
+        print("gateway: %s\nqueued: %d%s\nfallback after: %s" % (
+            conf["TV_URL"], len(files), " (oldest %d min)" % (oldest // 60) if files else "",
+            "%s min" % (int(conf.get("TV_FALLBACK_AFTER", "0") or 0) // 60) if conf.get("TV_FALLBACK_AFTER", "0") != "0"
+            else "off"))
+        return 0
+    if a.flush:
+        left = Spool().flush(conf)
+        if left is None:
+            err("a flush is already running")
+        elif left:
+            err("gateway unreachable, queued: %d" % left)
+        return 0
+    if a.test:
+        a.service = a.service or "telegram-visord"
+        a.level = "info"
+        a.loud = True
+        a.text = "🧪 <b>Проверка tv-send</b>: %s на связи с визором." % html.escape(os.uname().nodename)
+
+    if not a.service:
+        err("-s SERVICE is required")
+        return 2
+    text = a.text if a.text is not None else sys.stdin.read()
+    if not text.strip():
+        err("empty text")
+        return 2
+    payload = {"service": a.service, "text": text, "level": a.level, "ts": round(time.time(), 3)}
+    if a.silent:
+        payload["silent"] = True
+    elif a.loud:
+        payload["silent"] = False
+    if a.dedup:
+        payload["dedup"] = a.dedup
+        payload["dedup_ttl"] = a.dedup_ttl
+    if a.host:
+        payload["host"] = a.host
+    if a.topic:
+        payload["topic"] = a.topic
+    if a.markup:
+        try:
+            payload["reply_markup"] = json.loads(a.markup)
+        except ValueError:
+            err("--markup: not JSON")
+            return 2
+
+    sp = Spool()
+    if sp.files():  # the queue is not empty - append (order), flush unless someone else is flushing
+        sp.put(payload)
+        sp.flush(conf)
+        return 0
+    code, body = post(conf["TV_URL"], conf["TV_TOKEN"], payload)
+    if 200 <= code < 300:
+        return 0
+    if code in (400, 413):
+        err("the gateway rejected it (%d): %s" % (code, body[:300].decode("utf-8", "replace")))
+        return 2
+    if code in (401, 403):  # not queued: a rejected key would never be accepted later
+        err("the gateway rejected TV_TOKEN (%d) - check %s" % (code, CONF))
+        if direct(payload, 0, "визор не принял ключ"):
+            err("sent directly with the host's bot")
+        return 2
+    err("the gateway answered %d - queued" % code if code else "gateway unreachable - queued")
+    sp.put(payload)  # flushed by the telegram-visord-flush timer (no second timeout here)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

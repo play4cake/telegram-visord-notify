@@ -1,0 +1,13 @@
+# telegram-visord-notify: flush the tv-send queue if the gateway was unreachable.
+# An empty queue exits at once, without network. Fallback straight to Telegram - per TV_FALLBACK_AFTER (/etc/telegram-visord.env).
+[Unit]
+Description=telegram-visord: flush the alert queue
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/telegram-visord.env
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tv-send --flush
+TimeoutStartSec=300
+Nice=10
