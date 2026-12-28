@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 — 2026-12-28: published image
+
+- The container image is published to `ghcr.io/play4cake/telegram-visord-notify` for every release
+  (`:<version>` and `:latest`), built by GitHub Actions from the release tag with a signed build provenance
+  attestation (`gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:<version> -R
+  play4cake/telegram-visord-notify`). Before publishing, the workflow checks the image's own layers and config for
+  secrets and forbidden files.
+- Base image `python:3.15-alpine` (was 3.13); the CI tests run on Python 3.15 too.
+- No code changes.
+
 ## 0.4.0 — 2026-12-28: service version in the footer
 
 - Clients may send `service` as «name X.Y.Z» (for example `snapd-daily-cleaner 1.5.0`). The card footer shows the
