@@ -3,7 +3,7 @@
 #   podman build -t localhost/telegram-visord-notify .
 #   docker build -t telegram-visord-notify -f Containerfile .
 # The tests (except the live Redis one) run during the build: if they fail, there is no image. No PyPI dependencies.
-FROM docker.io/library/python:3.13-alpine
+FROM docker.io/library/python:3.15-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
