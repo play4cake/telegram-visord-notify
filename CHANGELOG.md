@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 — unreleased
+## 0.5.0 — 2026-12-29: quiet cards for Grafana news
 
 - Grafana alerts with the label `severity=info` (also `low`, `none`) are news, not outages: the header is
   «🔵 <annotation title, or alertname>» instead of «🔴 СЕРВИС НЕДОСТУПЕН», the resolved card is «☑️ Закрыто: …»

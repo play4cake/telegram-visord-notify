@@ -91,8 +91,8 @@ builds it from the release tag (the tests run in that build too) and signs its b
 use and then put this name in place of `localhost/telegram-visord-notify` below:
 
 ```bash
-podman pull ghcr.io/play4cake/telegram-visord-notify:0.4.1
-gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.4.1 -R play4cake/telegram-visord-notify
+podman pull ghcr.io/play4cake/telegram-visord-notify:0.5.0
+gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.5.0 -R play4cake/telegram-visord-notify
 ```
 
 Copy `visord.env.example` to `visord.env` (mode 600) and fill it in (see [keys](#en-keys)). Then start Redis and the
@@ -103,7 +103,7 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.4.1"}
+curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
 ```
 
 With Docker compose the same looks like this (`REDIS_HOST=redis`):
@@ -454,8 +454,8 @@ GitHub Actions из тега релиза (тесты гоняются и там
 запуском и подставьте это имя вместо `localhost/telegram-visord-notify` в командах ниже:
 
 ```bash
-podman pull ghcr.io/play4cake/telegram-visord-notify:0.4.1
-gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.4.1 -R play4cake/telegram-visord-notify
+podman pull ghcr.io/play4cake/telegram-visord-notify:0.5.0
+gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.5.0 -R play4cake/telegram-visord-notify
 ```
 
 Скопируйте `visord.env.example` в `visord.env` (права 600) и заполните (см. [ключи](#ru-keys)). Затем запустите
@@ -466,7 +466,7 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.4.1"}
+curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
 ```
 
 Вариант для Docker compose — в [английской части](#en-run) (там `REDIS_HOST=redis`).
