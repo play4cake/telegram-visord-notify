@@ -211,7 +211,7 @@ recoveries included). Use a client with `override` so that the footer shows the 
 | Source | Setup | Levels |
 | --- | --- | --- |
 | `kuma` | Uptime Kuma 2.x → notification **Webhook**, Post URL `http://<core>:9890/v1/hook/kuma`, Request Body `application/json`, Additional Headers `{"Authorization": "Bearer <key>"}` | Down → crit, Up → info |
-| `grafana` | contact point **Webhook**, URL `http://<core>:9890/v1/hook/grafana`, Authorization header: scheme `Bearer`, credentials = key | firing → by label `severity` (none → crit), resolved → info |
+| `grafana` | contact point **Webhook**, URL `http://<core>:9890/v1/hook/grafana`, Authorization header: scheme `Bearer`, credentials = key | firing → by label `severity` (no label → crit), resolved → info; `severity=info` is news, not an outage: «🔵 <annotation `title` or alertname>», silent, not glued |
 | `beszel` | notification URL `generic://<core>:9890/v1/hook/beszel?template=json&token=<key>&disabletls=yes` | down / SMART failed / N systems down → crit, above threshold → warn, up / below → info |
 
 All text that comes from the source is HTML-escaped. Times in the cards use `TV_HOOK_TZ` (default `+00:00`).
@@ -354,6 +354,7 @@ is sent as is. What you will see:
 | Text | Meaning |
 | --- | --- |
 | 🔴 СЕРВИС НЕДОСТУПЕН / 🟢 СЕРВИС ВОССТАНОВЛЕН | service down / restored (Kuma, Grafana cards) |
+| 🔵 … / ☑️ Закрыто: … | Grafana news with `severity=info` / closed |
 | ⏱ С … / ✅ Восстановлено в … / ⏳ Простой: … | since … / restored at … / downtime: … |
 | Связь с X потеряна / восстановлена | connection to X lost / restored (Beszel) |
 | ➕ Grafana подтверждает · 12:34:56 | Grafana confirms (glued line) |

@@ -259,5 +259,35 @@ class HttpHooks(Base):
         self.assertEqual(self.post("/v1/send?token=key-srv1", b), 401)   # /v1/send takes the key only from the header
 
 
+class GrafanaInfoTest(unittest.TestCase):
+    """0.5.0: severity=info is news, not an outage: own header, silent, no glue."""
+    INFO = {"status": "firing", "commonLabels": {"kuma_name": "x", "severity": "info"}, "alerts": [
+        {"status": "firing", "startsAt": "2026-12-27T21:00:00Z", "endsAt": "0001-01-01T00:00:00Z",
+         "labels": {"alertname": "Mod update", "severity": "info", "server": "srv", "game": "valheim"},
+         "annotations": {"title": "Вышло <обновление> мода", "summary": "1.0 -> 1.1"}}]}
+
+    def test_firing(self):
+        m = hooks.grafana(self.INFO, TZ)
+        self.assertEqual((m["level"], m["silent"]), ("info", True))
+        self.assertTrue(m["text"].startswith("🔵 <b>Вышло &lt;обновление&gt; мода</b>\n"))
+        self.assertIn("📝 1.0 -&gt; 1.1", m["text"])
+        self.assertNotIn("НЕДОСТУПЕН", m["text"])
+        self.assertNotIn("🔗", m["text"])
+        self.assertNotIn("_glue", m)
+
+    def test_resolved_and_no_title(self):
+        a = dict(self.INFO["alerts"][0], status="resolved", endsAt="2026-12-27T21:30:00Z", annotations={})
+        m = hooks.grafana({"alerts": [a]}, TZ)
+        self.assertTrue(m["text"].startswith("☑️ <b>Закрыто: Mod update</b>"))
+        self.assertNotIn("ВОССТАНОВЛЕН", m["text"])
+        self.assertTrue(m["silent"])
+
+    def test_mixed_with_outage_is_loud(self):
+        m = hooks.grafana({"alerts": self.INFO["alerts"] + GRAFANA_FIRING["alerts"]}, TZ)
+        self.assertEqual((m["level"], m["silent"]), ("crit", False))
+        self.assertIn("🔵", m["text"])
+        self.assertIn("🔴 <b>СЕРВИС НЕДОСТУПЕН</b>", m["text"])
+
+
 if __name__ == "__main__":
     unittest.main()

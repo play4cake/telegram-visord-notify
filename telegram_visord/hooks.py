@@ -138,6 +138,12 @@ GRAFANA_SEVERITY = {"critical": "crit", "crit": "crit", "error": "crit", "high":
 RANK = {"crit": 3, "warn": 2, "info": 1}
 
 
+# severity=info set on the alert itself is news (an update is out), not an outage: own header, silent, no glue
+def _grafana_is_info(lb):
+    """The label severity is present and means info. No label is an outage, as before."""
+    return GRAFANA_SEVERITY.get(str(lb.get("severity", "")).lower()) == "info"
+
+
 def _grafana_name(lb):
     if lb.get("kuma_name"):
         return lb["kuma_name"]
@@ -155,7 +161,8 @@ def grafana(p, tz, hosts=None):
     if not alerts:
         raise HookError("grafana: empty alerts list")
     blocks, level = [], "info"
-    for a in alerts[:MAX_ALERTS]:
+    infos = [_grafana_is_info(a["labels"]) if isinstance(a.get("labels"), dict) else False for a in alerts]
+    for a, info in zip(alerts[:MAX_ALERTS], infos):
         lb = a.get("labels") if isinstance(a.get("labels"), dict) else {}
         an = a.get("annotations") if isinstance(a.get("annotations"), dict) else {}
         firing = a.get("status") == "firing"
@@ -165,28 +172,33 @@ def grafana(p, tz, hosts=None):
             lv = "info"
         if RANK[lv] > RANK[level]:
             level = lv
-        b = ["🔴 <b>СЕРВИС НЕДОСТУПЕН</b>" if firing else "🟢 <b>СЕРВИС ВОССТАНОВЛЕН</b>", LINE,
-             "📡 <b>%s</b>" % esc(_grafana_name(lb), 200)]
+        if info:
+            title = esc(an.get("title") or lb.get("alertname") or "Уведомление", 200)
+            head = "🔵 <b>%s</b>" % title if firing else "☑️ <b>Закрыто: %s</b>" % title
+        else:
+            head = "🔴 <b>СЕРВИС НЕДОСТУПЕН</b>" if firing else "🟢 <b>СЕРВИС ВОССТАНОВЛЕН</b>"
+        b = [head, LINE, "📡 <b>%s</b>" % esc(_grafana_name(lb), 200)]
         target = lb.get("instance") or ("job=%s" % lb["job"] if lb.get("job") else "-")
-        b.append("🔗 <code>%s</code>" % esc(target, 300))
+        if not info or target != "-":
+            b.append("🔗 <code>%s</code>" % esc(target, 300))
         if not lb.get("kuma_name") and an.get("summary"):
             b.append("📝 %s" % esc(an["summary"]))
         if firing:
             b.append("⏱ С %s" % fmt_time(parse_iso(a.get("startsAt")), tz))
         else:
-            b.append("✅ Восстановлено в %s" % fmt_time(parse_iso(a.get("endsAt")), tz))
+            b.append("✅ %s в %s" % ("Закрыто" if info else "Восстановлено", fmt_time(parse_iso(a.get("endsAt")), tz)))
         blocks.append("\n".join(b))
     if len(alerts) > MAX_ALERTS:
         blocks.append("… и ещё %d" % (len(alerts) - MAX_ALERTS))
     common = p.get("commonLabels") if isinstance(p.get("commonLabels"), dict) else {}
-    out = {"service": "grafana", "text": "\n\n".join(blocks), "level": level, "silent": False}
+    out = {"service": "grafana", "text": "\n\n".join(blocks), "level": level, "silent": all(infos)}
     host = common.get("host") or (hosts or {}).get(str(common.get("source", "")))
     if host:
         out["host"] = str(host)[:64]
     # glue: the whole group is one target (common kuma_name) and one state
     states = {a.get("status") for a in alerts}
     name = common.get("kuma_name")
-    if isinstance(name, str) and name.strip() and len(states) == 1 and states <= {"firing", "resolved"}:
+    if not any(infos) and isinstance(name, str) and name.strip() and len(states) == 1 and states <= {"firing", "resolved"}:
         out["_glue"] = {"key": name, "state": "down" if "firing" in states else "up", "source": "grafana"}
     return out
 

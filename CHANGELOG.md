@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — unreleased
+
+- Grafana alerts with the label `severity=info` (also `low`, `none`) are news, not outages: the header is
+  «🔵 <annotation title, or alertname>» instead of «🔴 СЕРВИС НЕДОСТУПЕН», the resolved card is «☑️ Закрыто: …»
+  ("closed"). Such cards are silent and are not glued to Kuma cards. A group that also has an outage stays loud.
+- Alerts without the label or with another value look as before.
+
 ## 0.4.1 — 2026-12-28: published image
 
 - The container image is published to `ghcr.io/play4cake/telegram-visord-notify` for every release
