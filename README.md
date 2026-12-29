@@ -91,8 +91,8 @@ builds it from the release tag (the tests run in that build too) and signs its b
 use and then put this name in place of `localhost/telegram-visord-notify` below:
 
 ```bash
-podman pull ghcr.io/play4cake/telegram-visord-notify:0.4.1
-gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.4.1 -R play4cake/telegram-visord-notify
+podman pull ghcr.io/play4cake/telegram-visord-notify:0.5.0
+gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.5.0 -R play4cake/telegram-visord-notify
 ```
 
 Copy `visord.env.example` to `visord.env` (mode 600) and fill it in (see [keys](#en-keys)). Then start Redis and the
@@ -103,7 +103,7 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.4.1"}
+curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
 ```
 
 With Docker compose the same looks like this (`REDIS_HOST=redis`):
@@ -211,7 +211,7 @@ recoveries included). Use a client with `override` so that the footer shows the 
 | Source | Setup | Levels |
 | --- | --- | --- |
 | `kuma` | Uptime Kuma 2.x → notification **Webhook**, Post URL `http://<core>:9890/v1/hook/kuma`, Request Body `application/json`, Additional Headers `{"Authorization": "Bearer <key>"}` | Down → crit, Up → info |
-| `grafana` | contact point **Webhook**, URL `http://<core>:9890/v1/hook/grafana`, Authorization header: scheme `Bearer`, credentials = key | firing → by label `severity` (none → crit), resolved → info |
+| `grafana` | contact point **Webhook**, URL `http://<core>:9890/v1/hook/grafana`, Authorization header: scheme `Bearer`, credentials = key | firing → by label `severity` (no label → crit), resolved → info; `severity=info` is news, not an outage: «🔵 <annotation `title` or alertname>», silent, not glued |
 | `beszel` | notification URL `generic://<core>:9890/v1/hook/beszel?template=json&token=<key>&disabletls=yes` | down / SMART failed / N systems down → crit, above threshold → warn, up / below → info |
 
 All text that comes from the source is HTML-escaped. Times in the cards use `TV_HOOK_TZ` (default `+00:00`).
@@ -354,6 +354,7 @@ is sent as is. What you will see:
 | Text | Meaning |
 | --- | --- |
 | 🔴 СЕРВИС НЕДОСТУПЕН / 🟢 СЕРВИС ВОССТАНОВЛЕН | service down / restored (Kuma, Grafana cards) |
+| 🔵 … / ☑️ Закрыто: … | Grafana news with `severity=info` / closed |
 | ⏱ С … / ✅ Восстановлено в … / ⏳ Простой: … | since … / restored at … / downtime: … |
 | Связь с X потеряна / восстановлена | connection to X lost / restored (Beszel) |
 | ➕ Grafana подтверждает · 12:34:56 | Grafana confirms (glued line) |
@@ -453,8 +454,8 @@ GitHub Actions из тега релиза (тесты гоняются и там
 запуском и подставьте это имя вместо `localhost/telegram-visord-notify` в командах ниже:
 
 ```bash
-podman pull ghcr.io/play4cake/telegram-visord-notify:0.4.1
-gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.4.1 -R play4cake/telegram-visord-notify
+podman pull ghcr.io/play4cake/telegram-visord-notify:0.5.0
+gh attestation verify oci://ghcr.io/play4cake/telegram-visord-notify:0.5.0 -R play4cake/telegram-visord-notify
 ```
 
 Скопируйте `visord.env.example` в `visord.env` (права 600) и заполните (см. [ключи](#ru-keys)). Затем запустите
@@ -465,7 +466,7 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.4.1"}
+curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
 ```
 
 Вариант для Docker compose — в [английской части](#en-run) (там `REDIS_HOST=redis`).
