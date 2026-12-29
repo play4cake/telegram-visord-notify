@@ -1,14 +1,17 @@
-<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
+<p align="center"><img src="docs/banner.png" alt="telegram-visord-notify" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/play4cake/telegram-visord-notify/actions/workflows/ci.yml"><img src="https://github.com/play4cake/telegram-visord-notify/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Telegram-alert%20gateway-26A5E4?logo=telegram&logoColor=white" alt="Telegram">
-  <img src="https://img.shields.io/badge/Redis-queue-DC382D?logo=redis&logoColor=white" alt="Redis">
-  <img src="https://img.shields.io/badge/python-3.13%20stdlib-3776AB?logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/Podman%20%C2%B7%20Docker-ready-892CA0?logo=podman&logoColor=white" alt="Podman and Docker">
-  <img src="https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/telegram-visord-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/telegram-visord-notify?style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/telegram-visord-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/telegram-visord-notify/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/telegram-visord-notify?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/telegram-gateway.svg" alt="Telegram alert gateway">
+  <img src="docs/badges/redis.svg" alt="Redis queue">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus metrics">
+  <img src="docs/badges/grafana.svg" alt="Grafana dashboard">
+  <a href="https://github.com/play4cake/telegram-visord-notify/pkgs/container/telegram-visord-notify"><img src="docs/badges/container-image.svg" alt="Container image: Docker, Podman"></a>
 </p>
+
+<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <a id="contents"></a>
 
@@ -50,7 +53,7 @@ themselves and hand their messages to the gateway instead. The gateway:
 - exports **Prometheus metrics** and a table of recent alerts; generators for a Grafana dashboard and alert rules
   are in `tools/`.
 
-Python 3.13, standard library only (its own small Redis client), one container image for the core and the relay.
+Python 3.15, standard library only (its own small Redis client), one container image for the core and the relay.
 The `tv-send` client needs Python 3.8+.
 
 <a id="en-overview"></a>
@@ -66,6 +69,8 @@ The `tv-send` client needs Python 3.8+.
                                               Telegram (one chat, one or more bots)
                                               Prometheus /metrics → Grafana
 ```
+
+<p align="center"><img src="docs/architecture.png" alt="How it works: servers, monitoring webhooks and PCs behind NAT send alerts to the core or through the relay; the core removes duplicates, keeps a queue per bot in Redis and sends to Telegram; Prometheus and Grafana read the metrics; dashed lines are the fallback paths" width="100%"></p>
 
 - The **core** accepts, queues and sends. Only the core talks to Redis; Redis should not be reachable from outside.
 - The **relay** is optional: put it on a host every client can reach, behind a TLS reverse proxy.
@@ -133,6 +138,8 @@ volumes:
   The core speaks plain HTTP.
 - Commands of the image: `core`, `relay`, `healthcheck` (the image `HEALTHCHECK`), `check-config [core|relay]`,
   `send-test` (one test message from every bot through the running core's queue).
+
+<p align="center"><img src="docs/terminal-core.png" alt="Terminal: check-config, the core log, healthz, a message through /v1/send, the same message again answered as a duplicate, send-test and metrics" width="90%"><br><sub>The core: settings check, start, API answers (the second identical message is a duplicate), a test from every bot, metrics. Example data.</sub></p>
 
 <a id="en-keys"></a>
 ## 🔑 2. Bots, clients and keys
@@ -231,6 +238,8 @@ own: it is appended to the first as a line «➕ Grafana подтверждае�
   second card is sent on its own too.
 - `/v1/send` is never glued, only webhooks.
 
+<p align="center"><img src="docs/cards-webhooks.png" alt="Telegram chat: a Kuma «service down» card with the line «Grafana confirms», the «service restored» card with the downtime, and a Beszel card about CPU usage" width="75%"><br><sub>Webhook cards: down and restored from Uptime Kuma, each with the glued Grafana line, and a Beszel threshold (the texts are in Russian, see <a href="#en-language">Message language</a>).</sub></p>
+
 <a id="en-relay"></a>
 ## 🔁 Relay
 
@@ -286,6 +295,10 @@ tv-send --test          # a test message through the gateway
   `HOST_LABEL`), marked «⚠️ мимо визора». A key the gateway rejects (401/403) is never queued: the message goes
   through the fallback right away, if there is one.
 
+<p align="center"><img src="docs/terminal-client.svg" alt="Animated terminal: install tv-send, a test, a message while the gateway is unreachable goes to the queue, status, flush, the queue is empty again" width="90%"><br><sub><code>tv-send</code>: install, a message while the network is down, the queue and its delivery. A still frame: <a href="docs/terminal-client.png">terminal-client.png</a>.</sub></p>
+
+<p align="center"><img src="docs/cards-outage.png" alt="Telegram chat: a message delayed by 12 minutes, a storm digest, the relay warning that the core is unreachable, a message sent around the gateway, and the core is back" width="75%"><br><sub>What the chat shows in bad times: a delayed message, a storm digest, the relay warning, a message around the gateway, the core is back (service texts are in Russian).</sub></p>
+
 <a id="en-metrics"></a>
 ## 📊 Metrics and Grafana
 
@@ -310,6 +323,10 @@ python3 tools/grafana-alert-rules.py --prom-uid <prometheus uid> --folder-uid <f
 - The alert rules (core down, queue stuck, bot broken, relay down, relay queue stuck, Redis near its limit) carry
   the label `visord_bypass="1"`: route that label to a contact point that writes to Telegram **directly**,
   above the route to the gateway. Otherwise a broken gateway would look like silence.
+
+<p align="center"><img src="docs/dashboard-flow.png" alt="Grafana dashboard Telegram Alerting: state of the core and the relay, sent, dropped, merged, queued, and the alert flow by client, service, severity and bot" width="100%"><br><sub>Top of the dashboard: the state now and the alert flow.</sub></p>
+
+<p align="center"><img src="docs/dashboard-delivery.png" alt="Grafana dashboard Telegram Alerting: Telegram answers by code, delivery time, queues, merged messages, when each client last wrote and the table of recent alerts" width="100%"><br><sub>Delivery, queues, clients and recent alerts. Illustrations with example data, not screenshots.</sub></p>
 
 <a id="en-settings"></a>
 ## 🧾 All settings
@@ -384,7 +401,7 @@ TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live   # + a r
 ```
 
 The live test runs `FLUSHALL`: never point it at a Redis with data. It also expects `maxmemory 100mb` and
-`maxmemory-policy volatile-ttl`. CI runs all tests on Python 3.13 with a Redis service, the `tv-send` tests on
+`maxmemory-policy volatile-ttl`. CI runs all tests on Python 3.15 with a Redis service, the `tv-send` tests on
 Python 3.8, ShellCheck and an image build.
 
 <a id="en-license"></a>
@@ -413,7 +430,7 @@ Python 3.8, ShellCheck and an image build.
 - поставляется с **клиентом `tv-send`**: консольная команда с очередью и запасным путём напрямую в Telegram;
 - отдаёт **метрики Prometheus** и таблицу последних алертов; генераторы дашборда и правил Grafana лежат в `tools/`.
 
-Python 3.13, только стандартная библиотека (свой маленький клиент Redis), один образ для ядра и ретранслятора.
+Python 3.15, только стандартная библиотека (свой маленький клиент Redis), один образ для ядра и ретранслятора.
 Клиенту `tv-send` хватает Python 3.8+.
 
 <a id="ru-overview"></a>
@@ -429,6 +446,8 @@ Python 3.13, только стандартная библиотека (свой 
                                               Telegram (один чат, один или несколько ботов)
                                               Prometheus /metrics → Grafana
 ```
+
+<p align="center"><img src="docs/architecture.png" alt="Как устроено: серверы, вебхуки мониторинга и ПК за NAT отдают алерты ядру или через ретранслятор; ядро убирает дубли, держит в Redis очередь на каждого бота и шлёт в Telegram; Prometheus и Grafana читают метрики; пунктир — запасные пути" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
 
 - **Ядро** принимает, ставит в очередь и отправляет. С Redis работает только ядро; снаружи Redis быть виден не должен.
 - **Ретранслятор** не обязателен: его ставят на хост, до которого достают все клиенты, за обратный прокси с TLS.
@@ -477,6 +496,8 @@ curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
   обычному HTTP.
 - Команды образа: `core`, `relay`, `healthcheck` (`HEALTHCHECK` образа), `check-config [core|relay]`, `send-test`
   (по одному проверочному сообщению каждым ботом через очередь работающего ядра).
+
+<p align="center"><img src="docs/terminal-core.png" alt="Терминал: check-config, журнал ядра, healthz, сообщение через /v1/send, такое же ещё раз — ответ «дубль», send-test и метрики" width="90%"><br><sub>Ядро: проверка настроек, запуск, ответы API (второе такое же сообщение — дубль), проверка каждым ботом, метрики. Данные вымышленные.</sub></p>
 
 <a id="ru-keys"></a>
 ## 🔑 2. Боты, клиенты и ключи
@@ -547,6 +568,8 @@ printf %s "$key" | sha256sum | cut -d' ' -f1     # -> в TV_CLIENT_<ИМЯ>
   правка (ошибка Telegram, больше 4096 символов, первую выбросили или ей больше 47 ч) — тоже отдельно.
 - `/v1/send` не склеивается, только вебхуки.
 
+<p align="center"><img src="docs/cards-webhooks.png" alt="Чат Telegram: карточка Kuma «Сервис недоступен» со строкой «Grafana подтверждает», карточка «Сервис восстановлен» с простоем и карточка Beszel о загрузке процессора" width="75%"><br><sub>Карточки вебхуков: падение и восстановление от Uptime Kuma, в каждой — приклеенная строка Grafana, и порог Beszel.</sub></p>
+
 <a id="ru-relay"></a>
 ## 🔁 Ретранслятор
 
@@ -594,6 +617,10 @@ tv-send --test          # проверочное сообщение через �
   если он есть.
 - Коды выхода: `0` — отправлено или в очереди, `1` — нет настроек, `2` — ошибка в запросе или ключ не принят.
 
+<p align="center"><img src="docs/terminal-client.svg" alt="Анимированный терминал: установка tv-send, проверка, сообщение при недоступном визоре уходит в очередь, status, flush, очередь снова пуста" width="90%"><br><sub><code>tv-send</code>: установка, сообщение без сети, очередь и её досылка. Статичный кадр: <a href="docs/terminal-client.png">terminal-client.png</a>.</sub></p>
+
+<p align="center"><img src="docs/cards-outage.png" alt="Чат Telegram: сообщение с задержкой 12 минут, сводка шторма, предупреждение ретранслятора о недоступном ядре, сообщение мимо визора, ядро снова доступно" width="75%"><br><sub>Что видно в чате при сбоях: задержанное сообщение, сводка шторма, предупреждение ретранслятора, сообщение мимо визора, ядро вернулось.</sub></p>
+
 <a id="ru-metrics"></a>
 ## 📊 Метрики и Grafana
 
@@ -606,6 +633,10 @@ tv-send --test          # проверочное сообщение через �
 - `grafana-alert-rules.py` — правила «визор молчит» (ядро, очередь, бот, ретранслятор, Redis) с меткой
   `visord_bypass="1"`: направьте её на контакт-пойнт, который пишет в Telegram **напрямую**, выше маршрута на визор.
   Без ретранслятора — `--no-relay`.
+
+<p align="center"><img src="docs/dashboard-flow.png" alt="Дашборд Grafana Telegram Alerting: состояние ядра и ретранслятора, отправлено, выброшено, склеено, в очереди и поток алертов по клиентам, службам, уровням и ботам" width="100%"><br><sub>Верх дашборда: состояние сейчас и поток алертов.</sub></p>
+
+<p align="center"><img src="docs/dashboard-delivery.png" alt="Дашборд Grafana Telegram Alerting: ответы Telegram по кодам, время доставки, очереди, склеенное, когда писал каждый клиент и таблица последних алертов" width="100%"><br><sub>Доставка, очереди, клиенты и последние алерты. Иллюстрации с примерными данными, не снимки экрана.</sub></p>
 
 <a id="ru-settings"></a>
 ## 🧾 Все настройки
@@ -636,7 +667,7 @@ TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live   # + н�
 ```
 
 Живой тест делает `FLUSHALL`: никогда не направляйте его на Redis с данными. Он ждёт `maxmemory 100mb` и
-`maxmemory-policy volatile-ttl`. CI гоняет все тесты на Python 3.13 с сервисом Redis, тесты `tv-send` на Python 3.8,
+`maxmemory-policy volatile-ttl`. CI гоняет все тесты на Python 3.15 с сервисом Redis, тесты `tv-send` на Python 3.8,
 ShellCheck и сборку образа.
 
 <a id="ru-license"></a>

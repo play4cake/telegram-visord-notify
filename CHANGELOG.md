@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: banner, detailed diagram, message examples, terminals (one animated), dashboard illustrations and one row of badges; `tools/render-images.sh` renders the PNG. No code changes.
+
 ## 0.5.0 — 2026-12-29: quiet cards for Grafana news
 
 - Grafana alerts with the label `severity=info` (also `low`, `none`) are news, not outages: the header is

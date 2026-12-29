@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="815" viewBox="0 0 760 815">
+  <!-- Illustration: delayed message, storm digest and the fallback paths. Texts as in telegram_visord/core.py, relay.py and client/tv-send, made-up data -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.1" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="760" height="815" rx="16" fill="url(#bg)"/>
+  <rect y="64" width="760" height="735" fill="url(#dots)"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <path d="M0 16 A16 16 0 0 1 16 0 H744 A16 16 0 0 1 760 16 V64 H0 Z" fill="#261e50"/><rect y="63" width="760" height="1" fill="#3a3170"/>
+  <path d="M22 32 L30 24 M22 32 L30 40" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="62" cy="32" r="20" fill="url(#hdr)"/><g transform="translate(62 32)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <text x="94" y="28" font-size="17" fill="#ffffff" font-weight="bold">Alerts</text>
+  <text x="94" y="49" font-size="13" fill="#a99be0">6 members</text>
+  <circle cx="686" cy="30" r="7" fill="none" stroke="#c8bdf2" stroke-width="2"/><path d="M691 35 L697 41" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#c8bdf2"><circle cx="730" cy="24" r="2.2"/><circle cx="730" cy="32" r="2.2"/><circle cx="730" cy="40" r="2.2"/></g>
+  <rect x="330.0" y="76" width="100" height="22" rx="11" fill="#231b4a" opacity="0.9"/>
+  <text x="380" y="91.5" font-size="12" fill="#c8bdf2" text-anchor="middle">Today</text>
+  <rect x="72" y="106" width="664" height="91" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="120" width="3.5" height="63" rx="1.75" fill="#ffb84d"/>
+  <circle cx="44" cy="179" r="16" fill="url(#hdr)"/><g transform="translate(44 179) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="211" width="664" height="179" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="225" width="3.5" height="151" rx="1.75" fill="#ffb84d"/>
+  <circle cx="44" cy="372" r="16" fill="url(#hdr)"/><g transform="translate(44 372) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="404" width="664" height="135" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="418" width="3.5" height="107" rx="1.75" fill="#ffb84d"/>
+  <circle cx="44" cy="521" r="16" fill="url(#hdr)"/><g transform="translate(44 521) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="553" width="664" height="113" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="567" width="3.5" height="85" rx="1.75" fill="#ff6f7d"/>
+  <circle cx="44" cy="648" r="16" fill="url(#hdr)"/><g transform="translate(44 648) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="680" width="664" height="113" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="694" width="3.5" height="85" rx="1.75" fill="#5ee6a0"/>
+  <circle cx="44" cy="775" r="16" fill="url(#hdr)"/><g transform="translate(44 775) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <text x="94" y="128" font-size="13" font-weight="bold" fill="#7cc4ff">PCs bot</text>
+  <text x="94" y="152" font-size="15" xml:space="preserve"><tspan fill="#ffffff" font-weight="bold">Disk sda</tspan><tspan fill="#f1eeff">: 3 reallocated sectors</tspan></text>
+  <text x="94" y="183" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">smart-check · pc-1 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⏳</tspan> задержано на 12 мин</tspan></text>
+  <text x="722" y="185" font-size="12" fill="#8f84c4" text-anchor="end">09:27</text>
+  <text x="94" y="233" font-size="13" font-weight="bold" fill="#7cc4ff">alerts bot</text>
+  <text x="94" y="257" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🌀</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">Шторм: ещё 4 сообщ. от backup за ~60 с</tspan></text>
+  <text x="94" y="279" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> photos: retry 6 of 10</tspan></text>
+  <text x="94" y="301" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> photos: retry 7 of 10</tspan></text>
+  <text x="94" y="323" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> photos: retry 8 of 10</tspan></text>
+  <text x="94" y="345" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> music: skipped, disk is busy</tspan></text>
+  <text x="94" y="376" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">backup · server-1</tspan></text>
+  <text x="722" y="378" font-size="12" fill="#8f84c4" text-anchor="end">11:41</text>
+  <text x="94" y="426" font-size="13" font-weight="bold" fill="#7cc4ff">fallback bot</text>
+  <text x="94" y="450" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⚠️</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">telegram-visord: ядро недоступно 10 мин</tspan></text>
+  <text x="94" y="472" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">Алерты клиентов ретранслятора копятся в его очереди (3), уйдут, когда </tspan></text>
+  <text x="94" y="494" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">ядро их примет.</tspan></text>
+  <text x="94" y="525" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">telegram-visord-relay · relay · мимо визора</tspan></text>
+  <text x="722" y="527" font-size="12" fill="#8f84c4" text-anchor="end">18:10</text>
+  <text x="94" y="575" font-size="13" font-weight="bold" fill="#7cc4ff">server-1 bot</text>
+  <text x="94" y="599" font-size="15" xml:space="preserve"><tspan fill="#ffffff" font-weight="bold">Backup failed</tspan></text>
+  <text x="94" y="621" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">exit code 2</tspan></text>
+  <text x="94" y="652" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">backup · server-1 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⚠️</tspan> мимо визора (недоступен 10 мин)</tspan></text>
+  <text x="722" y="654" font-size="12" fill="#8f84c4" text-anchor="end">18:16</text>
+  <text x="94" y="702" font-size="13" font-weight="bold" fill="#7cc4ff">fallback bot</text>
+  <text x="94" y="726" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">✅</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">telegram-visord: ядро снова доступно</tspan><tspan fill="#f1eeff">, очередь ретранслятора </tspan></text>
+  <text x="94" y="748" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">досылана.</tspan></text>
+  <text x="94" y="779" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">telegram-visord-relay · relay · мимо визора</tspan></text>
+  <text x="722" y="781" font-size="12" fill="#8f84c4" text-anchor="end">18:24</text>
+  </g>
+</svg>

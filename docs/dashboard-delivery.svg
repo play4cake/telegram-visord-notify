@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1010" viewBox="0 0 1200 1010">
+  <!-- Illustration (not a screenshot) of the dashboard made by tools/grafana-dashboard.py, rows Telegram and delivery and Clients, example data -->
+ 
+  <rect width="1200" height="1010" fill="#111217"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif" fill="#ccccdc">
+  <rect width="1200" height="48" fill="#181b1f"/><rect y="48" width="1200" height="1" fill="#2a2d35"/>
+  <g fill="#8e8ea0"><rect x="18" y="16" width="7" height="7" rx="1.5"/><rect x="27" y="16" width="7" height="7" rx="1.5"/><rect x="18" y="25" width="7" height="7" rx="1.5"/><rect x="27" y="25" width="7" height="7" rx="1.5"/></g>
+  <text x="46" y="29" font-size="14" fill="#8e8ea0">Dashboards  /  <tspan fill="#e4e4ef" font-weight="bold">Telegram Alerting</tspan></text>
+  <rect x="974" y="11" width="138" height="27" rx="3" fill="#111217" stroke="#2f323a"/><circle cx="990" cy="24.5" r="6" fill="none" stroke="#a8a8b8" stroke-width="1.5"/><path d="M990 21 V24.5 H993" stroke="#a8a8b8" stroke-width="1.5" fill="none"/>
+  <text x="1004" y="29" font-size="13" fill="#d8d9e3">Last 24 hours</text>
+  <rect x="1120" y="11" width="64" height="27" rx="3" fill="#111217" stroke="#2f323a"/><path d="M1139 19 A6 6 0 1 0 1141 25" stroke="#a8a8b8" stroke-width="1.5" fill="none"/>
+  <text x="1150" y="29" font-size="13" fill="#d8d9e3">1m</text>
+  <path d="M18 66 L22 70 L26 66" stroke="#d8d9e3" stroke-width="1.6" fill="none"/><text x="32" y="72" font-size="14" fill="#e4e4ef" font-weight="bold">Telegram and delivery</text>
+  <rect x="16" y="84" width="580" height="206" rx="4" fill="#181b1f" stroke="#24272e"/><text x="26" y="103" font-size="12" fill="#ccccdc">Telegram answers by code</text>
+  <path d="M60 262.0 H412.0" stroke="#25282f"/><text x="54" y="266" font-size="11" fill="#8e8ea0" text-anchor="end">0</text>
+  <path d="M60 226.0 H412.0" stroke="#25282f"/><text x="54" y="230" font-size="11" fill="#8e8ea0" text-anchor="end">2</text>
+  <path d="M60 190.0 H412.0" stroke="#25282f"/><text x="54" y="194" font-size="11" fill="#8e8ea0" text-anchor="end">4</text>
+  <path d="M60 154.0 H412.0" stroke="#25282f"/><text x="54" y="158" font-size="11" fill="#8e8ea0" text-anchor="end">6</text>
+  <path d="M60 118.0 H412.0" stroke="#25282f"/><text x="54" y="122" font-size="11" fill="#8e8ea0" text-anchor="end">8</text>
+  <text x="79.5712" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">17:00</text>
+  <text x="138.214" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">21:00</text>
+  <text x="196.893" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">01:00</text>
+  <text x="255.571" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">05:00</text>
+  <text x="314.214" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">09:00</text>
+  <text x="372.893" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">13:00</text>
+  <rect x="68.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="83.0" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="90.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="97.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="105.0" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="112.3" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="134.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="141.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="149.0" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="163.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="171.0" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="178.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="185.7" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="200.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="222.3" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="229.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="237.0" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="251.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="259.0" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="273.7" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="295.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="317.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="354.3" y="154.0" width="5.3" height="108.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="383.7" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="391.0" y="226.0" width="5.3" height="36.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="405.7" y="244.0" width="5.3" height="18.0" fill="#73BF69" fill-opacity="0.75" stroke="#73BF69" stroke-width="0.8"/>
+  <rect x="354.3" y="136.0" width="5.3" height="18.0" fill="#F2CC0C" fill-opacity="0.75" stroke="#F2CC0C" stroke-width="0.8"/>
+  <text x="442" y="124" font-size="11" fill="#5794F2" font-weight="bold">Name</text>
+  <text x="584" y="124" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Total</text>
+  <rect x="426.0" y="138" width="11" height="3" fill="#73BF69"/><text x="442" y="143" font-size="11.5" fill="#ccccdc">200</text>
+  <text x="584" y="143" font-size="11.5" fill="#ccccdc" text-anchor="end">37</text>
+  <rect x="426.0" y="157" width="11" height="3" fill="#F2CC0C"/><text x="442" y="162" font-size="11.5" fill="#ccccdc">429</text>
+  <text x="584" y="162" font-size="11.5" fill="#ccccdc" text-anchor="end">1</text>
+  <rect x="604" y="84" width="580" height="206" rx="4" fill="#181b1f" stroke="#24272e"/><text x="614" y="103" font-size="12" fill="#ccccdc">Delivery time (p50 / p95)</text>
+  <path d="M648.0 262.0 H1000.0" stroke="#25282f"/><text x="642" y="266" font-size="11" fill="#8e8ea0" text-anchor="end">0 s</text>
+  <path d="M648.0 214.0 H1000.0" stroke="#25282f"/><text x="642" y="218" font-size="11" fill="#8e8ea0" text-anchor="end">5 s</text>
+  <path d="M648.0 166.0 H1000.0" stroke="#25282f"/><text x="642" y="170" font-size="11" fill="#8e8ea0" text-anchor="end">10 s</text>
+  <path d="M648.0 118.0 H1000.0" stroke="#25282f"/><text x="642" y="122" font-size="11" fill="#8e8ea0" text-anchor="end">15 s</text>
+  <text x="667.571" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">17:00</text>
+  <text x="726.214" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">21:00</text>
+  <text x="784.893" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">01:00</text>
+  <text x="843.571" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">05:00</text>
+  <text x="902.214" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">09:00</text>
+  <text x="960.893" y="280" font-size="11" fill="#8e8ea0" text-anchor="middle">13:00</text>
+  <polygon points="648.0,262 648.0,256.1 655.5,256.0 663.0,256.0 670.5,255.8 678.0,256.0 685.4,255.8 692.9,256.7 700.4,256.3 707.9,255.8 715.4,256.1 722.9,255.9 730.4,256.6 737.9,256.3 745.4,256.5 752.9,256.2 760.3,256.2 767.8,256.7 775.3,256.5 782.8,256.5 790.3,255.8 797.8,256.0 805.3,256.6 812.8,256.0 820.3,256.6 827.7,256.1 835.2,256.6 842.7,256.7 850.2,255.9 857.7,256.5 865.2,256.5 872.7,255.8 880.2,255.9 887.7,256.4 895.1,255.8 902.6,256.2 910.1,256.1 917.6,256.5 925.1,255.8 932.6,256.1 940.1,254.3 947.6,229.4 955.1,237.0 962.6,255.3 970.0,256.6 977.5,256.6 985.0,256.7 992.5,256.4 1000.0,256.1 1000.0,262" fill="#73BF69" fill-opacity="0.12"/><polyline points="648.0,256.1 655.5,256.0 663.0,256.0 670.5,255.8 678.0,256.0 685.4,255.8 692.9,256.7 700.4,256.3 707.9,255.8 715.4,256.1 722.9,255.9 730.4,256.6 737.9,256.3 745.4,256.5 752.9,256.2 760.3,256.2 767.8,256.7 775.3,256.5 782.8,256.5 790.3,255.8 797.8,256.0 805.3,256.6 812.8,256.0 820.3,256.6 827.7,256.1 835.2,256.6 842.7,256.7 850.2,255.9 857.7,256.5 865.2,256.5 872.7,255.8 880.2,255.9 887.7,256.4 895.1,255.8 902.6,256.2 910.1,256.1 917.6,256.5 925.1,255.8 932.6,256.1 940.1,254.3 947.6,229.4 955.1,237.0 962.6,255.3 970.0,256.6 977.5,256.6 985.0,256.7 992.5,256.4 1000.0,256.1" fill="none" stroke="#73BF69" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="648.0,262 648.0,252.6 655.5,252.3 663.0,252.4 670.5,252.4 678.0,252.2 685.4,252.4 692.9,252.4 700.4,252.4 707.9,252.3 715.4,252.6 722.9,252.1 730.4,252.6 737.9,252.2 745.4,252.2 752.9,252.6 760.3,252.2 767.8,252.4 775.3,252.3 782.8,252.6 790.3,252.6 797.8,252.5 805.3,252.1 812.8,252.5 820.3,252.2 827.7,252.1 835.2,252.1 842.7,252.4 850.2,252.4 857.7,252.3 865.2,252.2 872.7,252.5 880.2,252.2 887.7,252.2 895.1,252.2 902.6,252.6 910.1,252.1 917.6,252.5 925.1,252.4 932.6,252.3 940.1,233.2 947.6,141.0 955.1,175.6 962.6,246.6 970.0,252.4 977.5,252.4 985.0,252.5 992.5,252.6 1000.0,252.5 1000.0,262" fill="#F2CC0C" fill-opacity="0.12"/><polyline points="648.0,252.6 655.5,252.3 663.0,252.4 670.5,252.4 678.0,252.2 685.4,252.4 692.9,252.4 700.4,252.4 707.9,252.3 715.4,252.6 722.9,252.1 730.4,252.6 737.9,252.2 745.4,252.2 752.9,252.6 760.3,252.2 767.8,252.4 775.3,252.3 782.8,252.6 790.3,252.6 797.8,252.5 805.3,252.1 812.8,252.5 820.3,252.2 827.7,252.1 835.2,252.1 842.7,252.4 850.2,252.4 857.7,252.3 865.2,252.2 872.7,252.5 880.2,252.2 887.7,252.2 895.1,252.2 902.6,252.6 910.1,252.1 917.6,252.5 925.1,252.4 932.6,252.3 940.1,233.2 947.6,141.0 955.1,175.6 962.6,246.6 970.0,252.4 977.5,252.4 985.0,252.5 992.5,252.6 1000.0,252.5" fill="none" stroke="#F2CC0C" stroke-width="2" stroke-linejoin="round"/>
+  <text x="1030" y="124" font-size="11" fill="#5794F2" font-weight="bold">Name</text>
+  <text x="1120" y="124" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Last *</text>
+  <text x="1172" y="124" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Max</text>
+  <rect x="1014.0" y="138" width="11" height="3" fill="#73BF69"/><text x="1030" y="143" font-size="11.5" fill="#ccccdc">p50</text>
+  <text x="1120" y="143" font-size="11.5" fill="#ccccdc" text-anchor="end">610 ms</text>
+  <text x="1172" y="143" font-size="11.5" fill="#ccccdc" text-anchor="end">3.4 s</text>
+  <rect x="1014.0" y="157" width="11" height="3" fill="#F2CC0C"/><text x="1030" y="162" font-size="11.5" fill="#ccccdc">p95</text>
+  <text x="1120" y="162" font-size="11.5" fill="#ccccdc" text-anchor="end">0.99 s</text>
+  <text x="1172" y="162" font-size="11.5" fill="#ccccdc" text-anchor="end">12.6 s</text>
+  <rect x="16" y="298" width="580" height="206" rx="4" fill="#181b1f" stroke="#24272e"/><text x="26" y="317" font-size="12" fill="#ccccdc">Queue by bot and at the relay</text>
+  <path d="M60 476.0 H412.0" stroke="#25282f"/><text x="54" y="480" font-size="11" fill="#8e8ea0" text-anchor="end">0</text>
+  <path d="M60 440.0 H412.0" stroke="#25282f"/><text x="54" y="444" font-size="11" fill="#8e8ea0" text-anchor="end">1</text>
+  <path d="M60 404.0 H412.0" stroke="#25282f"/><text x="54" y="408" font-size="11" fill="#8e8ea0" text-anchor="end">2</text>
+  <path d="M60 368.0 H412.0" stroke="#25282f"/><text x="54" y="372" font-size="11" fill="#8e8ea0" text-anchor="end">3</text>
+  <path d="M60 332.0 H412.0" stroke="#25282f"/><text x="54" y="336" font-size="11" fill="#8e8ea0" text-anchor="end">4</text>
+  <text x="79.5712" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">17:00</text>
+  <text x="138.214" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">21:00</text>
+  <text x="196.893" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">01:00</text>
+  <text x="255.571" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">05:00</text>
+  <text x="314.214" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">09:00</text>
+  <text x="372.893" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">13:00</text>
+  <polygon points="60,476 60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,476.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,368.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0 412.0,476" fill="#73BF69" fill-opacity="0.12"/><polyline points="60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,476.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,368.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0" fill="none" stroke="#73BF69" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="60,476 60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,476.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,476.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0 412.0,476" fill="#F2CC0C" fill-opacity="0.12"/><polyline points="60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,476.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,476.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0" fill="none" stroke="#F2CC0C" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="60,476 60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,440.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,476.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0 412.0,476" fill="#5794F2" fill-opacity="0.12"/><polyline points="60.0,476.0 67.5,476.0 75.0,476.0 82.5,476.0 90.0,476.0 97.4,476.0 104.9,476.0 112.4,476.0 119.9,476.0 127.4,476.0 134.9,476.0 142.4,476.0 149.9,476.0 157.4,476.0 164.9,476.0 172.3,476.0 179.8,476.0 187.3,476.0 194.8,476.0 202.3,476.0 209.8,476.0 217.3,476.0 224.8,476.0 232.3,476.0 239.7,476.0 247.2,476.0 254.7,476.0 262.2,476.0 269.7,476.0 277.2,476.0 284.7,476.0 292.2,476.0 299.7,476.0 307.1,476.0 314.6,476.0 322.1,440.0 329.6,476.0 337.1,476.0 344.6,476.0 352.1,476.0 359.6,476.0 367.1,476.0 374.6,476.0 382.0,476.0 389.5,476.0 397.0,476.0 404.5,476.0 412.0,476.0" fill="none" stroke="#5794F2" stroke-width="2" stroke-linejoin="round"/>
+  <text x="442" y="338" font-size="11" fill="#5794F2" font-weight="bold">Name</text>
+  <text x="532" y="338" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Last *</text>
+  <text x="584" y="338" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Max</text>
+  <rect x="426.0" y="352" width="11" height="3" fill="#73BF69"/><text x="442" y="357" font-size="11.5" fill="#ccccdc">MAIN</text>
+  <text x="532" y="357" font-size="11.5" fill="#ccccdc" text-anchor="end">0</text>
+  <text x="584" y="357" font-size="11.5" fill="#ccccdc" text-anchor="end">3</text>
+  <rect x="426.0" y="371" width="11" height="3" fill="#F2CC0C"/><text x="442" y="376" font-size="11.5" fill="#ccccdc">PCS</text>
+  <text x="532" y="376" font-size="11.5" fill="#ccccdc" text-anchor="end">0</text>
+  <text x="584" y="376" font-size="11.5" fill="#ccccdc" text-anchor="end">0</text>
+  <rect x="426.0" y="390" width="11" height="3" fill="#5794F2"/><text x="442" y="395" font-size="11.5" fill="#ccccdc">relay</text>
+  <text x="532" y="395" font-size="11.5" fill="#ccccdc" text-anchor="end">0</text>
+  <text x="584" y="395" font-size="11.5" fill="#ccccdc" text-anchor="end">1</text>
+  <rect x="604" y="298" width="580" height="206" rx="4" fill="#181b1f" stroke="#24272e"/><text x="614" y="317" font-size="12" fill="#ccccdc">Dropped, merged, storm</text>
+  <path d="M648.0 476.0 H1000.0" stroke="#25282f"/><text x="642" y="480" font-size="11" fill="#8e8ea0" text-anchor="end">0</text>
+  <path d="M648.0 447.2 H1000.0" stroke="#25282f"/><text x="642" y="451.2" font-size="11" fill="#8e8ea0" text-anchor="end">1</text>
+  <path d="M648.0 418.4 H1000.0" stroke="#25282f"/><text x="642" y="422.4" font-size="11" fill="#8e8ea0" text-anchor="end">2</text>
+  <path d="M648.0 389.6 H1000.0" stroke="#25282f"/><text x="642" y="393.6" font-size="11" fill="#8e8ea0" text-anchor="end">3</text>
+  <path d="M648.0 360.8 H1000.0" stroke="#25282f"/><text x="642" y="364.8" font-size="11" fill="#8e8ea0" text-anchor="end">4</text>
+  <path d="M648.0 332.0 H1000.0" stroke="#25282f"/><text x="642" y="336" font-size="11" fill="#8e8ea0" text-anchor="end">5</text>
+  <text x="667.571" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">17:00</text>
+  <text x="726.214" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">21:00</text>
+  <text x="784.893" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">01:00</text>
+  <text x="843.571" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">05:00</text>
+  <text x="902.214" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">09:00</text>
+  <text x="960.893" y="494" font-size="11" fill="#8e8ea0" text-anchor="middle">13:00</text>
+  <rect x="715.0" y="447.2" width="5.3" height="28.8" fill="#F2CC0C" fill-opacity="0.75" stroke="#F2CC0C" stroke-width="0.8"/>
+  <rect x="847.0" y="447.2" width="5.3" height="28.8" fill="#F2CC0C" fill-opacity="0.75" stroke="#F2CC0C" stroke-width="0.8"/>
+  <rect x="876.3" y="447.2" width="5.3" height="28.8" fill="#5794F2" fill-opacity="0.75" stroke="#5794F2" stroke-width="0.8"/>
+  <rect x="942.3" y="360.8" width="5.3" height="115.2" fill="#FF9830" fill-opacity="0.75" stroke="#FF9830" stroke-width="0.8"/>
+  <text x="1030" y="338" font-size="11" fill="#5794F2" font-weight="bold">Name</text>
+  <text x="1172" y="338" font-size="11" fill="#5794F2" font-weight="bold" text-anchor="end">Total</text>
+  <rect x="1014.0" y="352" width="11" height="3" fill="#F2CC0C"/><text x="1030" y="357" font-size="11.5" fill="#ccccdc">duplicate: exact</text>
+  <text x="1172" y="357" font-size="11.5" fill="#ccccdc" text-anchor="end">2</text>
+  <rect x="1014.0" y="371" width="11" height="3" fill="#5794F2"/><text x="1030" y="376" font-size="11.5" fill="#ccccdc">duplicate: key</text>
+  <text x="1172" y="376" font-size="11.5" fill="#ccccdc" text-anchor="end">1</text>
+  <rect x="1014.0" y="390" width="11" height="3" fill="#FF9830"/><text x="1030" y="395" font-size="11.5" fill="#ccccdc">to digest (storm)</text>
+  <text x="1172" y="395" font-size="11.5" fill="#ccccdc" text-anchor="end">4</text>
+  <path d="M18 526 L22 530 L26 526" stroke="#d8d9e3" stroke-width="1.6" fill="none"/><text x="32" y="532" font-size="14" fill="#e4e4ef" font-weight="bold">Clients</text>
+  <rect x="16" y="544" width="330" height="446" rx="4" fill="#181b1f" stroke="#24272e"/><text x="26" y="563" font-size="12" fill="#ccccdc">When each client last wrote</text>
+  <rect x="17" y="574" width="328" height="26" fill="#1f2228"/>
+  <text x="28" y="591" font-size="12" fill="#5794F2" font-weight="bold">client</text>
+  <text x="134" y="591" font-size="12" fill="#5794F2" font-weight="bold">label</text>
+  <text x="246" y="591" font-size="12" fill="#5794F2" font-weight="bold">ago</text>
+  <text x="28" y="618" font-size="11.5" fill="#ccccdc">hooks</text>
+  <text x="134" y="618" font-size="11.5" fill="#ccccdc">monitoring</text>
+  <text x="246" y="618" font-size="11.5" fill="#ccccdc">7 mins</text>
+  <rect x="17" y="627" width="328" height="27" fill="#1c1f24"/>
+  <text x="28" y="645" font-size="11.5" fill="#ccccdc">server1</text>
+  <text x="134" y="645" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="246" y="645" font-size="11.5" fill="#ccccdc">4 hours</text>
+  <text x="28" y="672" font-size="11.5" fill="#ccccdc">pc1</text>
+  <text x="134" y="672" font-size="11.5" fill="#ccccdc">pc-1</text>
+  <text x="246" y="672" font-size="11.5" fill="#ccccdc">6 hours</text>
+  <rect x="354" y="544" width="830" height="446" rx="4" fill="#181b1f" stroke="#24272e"/><text x="364" y="563" font-size="12" fill="#ccccdc">Recent alerts (from the gateway's Redis, one day)</text>
+  <rect x="355" y="574" width="828" height="26" fill="#1f2228"/>
+  <text x="366" y="591" font-size="12" fill="#5794F2" font-weight="bold">time</text>
+  <text x="504" y="591" font-size="12" fill="#5794F2" font-weight="bold">host</text>
+  <text x="586" y="591" font-size="12" fill="#5794F2" font-weight="bold">service</text>
+  <text x="676" y="591" font-size="12" fill="#5794F2" font-weight="bold">level</text>
+  <text x="744" y="591" font-size="12" fill="#5794F2" font-weight="bold">status</text>
+  <text x="800" y="591" font-size="12" fill="#5794F2" font-weight="bold">topic</text>
+  <text x="856" y="591" font-size="12" fill="#5794F2" font-weight="bold">delivery, s</text>
+  <text x="934" y="591" font-size="12" fill="#5794F2" font-weight="bold">text</text>
+  <text x="366" y="618" font-size="11.5" fill="#ccccdc">2026-12-28 15:31:04</text>
+  <text x="504" y="618" font-size="11.5" fill="#ccccdc">server-2</text>
+  <text x="586" y="618" font-size="11.5" fill="#ccccdc">beszel</text>
+  <text x="676" y="618" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="618" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="618" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="618" font-size="11.5" fill="#ccccdc">0.6</text>
+  <text x="934" y="618" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> server-2 CPU usage above threshol…</text>
+  <rect x="355" y="627" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="645" font-size="11.5" fill="#ccccdc">2026-12-28 14:21:02</text>
+  <text x="504" y="645" font-size="11.5" fill="#ccccdc">monitoring</text>
+  <text x="586" y="645" font-size="11.5" fill="#ccccdc">grafana</text>
+  <text x="676" y="645" font-size="11.5" fill="#5794F2"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔵</tspan> info</text>
+  <text x="744" y="645" font-size="11.5" fill="#5794F2">glued</text>
+  <text x="800" y="645" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="645" font-size="11.5" fill="#ccccdc">0.5</text>
+  <text x="934" y="645" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟢</tspan> СЕРВИС ВОССТАНОВЛЕН ━━━━━━━━…</text>
+  <text x="366" y="672" font-size="11.5" fill="#ccccdc">2026-12-28 14:19:33</text>
+  <text x="504" y="672" font-size="11.5" fill="#ccccdc">monitoring</text>
+  <text x="586" y="672" font-size="11.5" fill="#ccccdc">uptime-kuma</text>
+  <text x="676" y="672" font-size="11.5" fill="#5794F2"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔵</tspan> info</text>
+  <text x="744" y="672" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="672" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="672" font-size="11.5" fill="#ccccdc">0.6</text>
+  <text x="934" y="672" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟢</tspan> СЕРВИС ВОССТАНОВЛЕН ━━━━━━━━…</text>
+  <rect x="355" y="681" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="699" font-size="11.5" fill="#ccccdc">2026-12-28 14:05:40</text>
+  <text x="504" y="699" font-size="11.5" fill="#ccccdc">monitoring</text>
+  <text x="586" y="699" font-size="11.5" fill="#ccccdc">grafana</text>
+  <text x="676" y="699" font-size="11.5" fill="#E02F44"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔴</tspan> crit</text>
+  <text x="744" y="699" font-size="11.5" fill="#5794F2">glued</text>
+  <text x="800" y="699" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="699" font-size="11.5" fill="#ccccdc">0.6</text>
+  <text x="934" y="699" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔴</tspan> СЕРВИС НЕДОСТУПЕН ━━━━━━━━━━…</text>
+  <text x="366" y="726" font-size="11.5" fill="#ccccdc">2026-12-28 14:02:12</text>
+  <text x="504" y="726" font-size="11.5" fill="#ccccdc">monitoring</text>
+  <text x="586" y="726" font-size="11.5" fill="#ccccdc">uptime-kuma</text>
+  <text x="676" y="726" font-size="11.5" fill="#E02F44"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔴</tspan> crit</text>
+  <text x="744" y="726" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="726" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="726" font-size="11.5" fill="#ccccdc">0.5</text>
+  <text x="934" y="726" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔴</tspan> СЕРВИС НЕДОСТУПЕН ━━━━━━━━━━…</text>
+  <rect x="355" y="735" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="753" font-size="11.5" fill="#ccccdc">2026-12-28 11:41:16</text>
+  <text x="504" y="753" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="753" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="753" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="753" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="753" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="753" font-size="11.5" fill="#ccccdc">0.7</text>
+  <text x="934" y="753" font-size="11.5" fill="#ccccdc"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🌀</tspan> Шторм: ещё 4 сообщ. от backup з…</text>
+  <text x="366" y="780" font-size="11.5" fill="#ccccdc">2026-12-28 11:40:14</text>
+  <text x="504" y="780" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="780" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="780" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="780" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="780" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="780" font-size="11.5" fill="#ccccdc">12.4</text>
+  <text x="934" y="780" font-size="11.5" fill="#ccccdc">photos: retry 5 of 10</text>
+  <rect x="355" y="789" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="807" font-size="11.5" fill="#ccccdc">2026-12-28 11:40:13</text>
+  <text x="504" y="807" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="807" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="807" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="807" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="807" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="807" font-size="11.5" fill="#ccccdc">9.0</text>
+  <text x="934" y="807" font-size="11.5" fill="#ccccdc">photos: retry 4 of 10</text>
+  <text x="366" y="834" font-size="11.5" fill="#ccccdc">2026-12-28 11:40:12</text>
+  <text x="504" y="834" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="834" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="834" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="834" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="834" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="834" font-size="11.5" fill="#ccccdc">5.8</text>
+  <text x="934" y="834" font-size="11.5" fill="#ccccdc">photos: retry 3 of 10</text>
+  <rect x="355" y="843" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="861" font-size="11.5" fill="#ccccdc">2026-12-28 11:40:11</text>
+  <text x="504" y="861" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="861" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="861" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="861" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="861" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="861" font-size="11.5" fill="#ccccdc">2.9</text>
+  <text x="934" y="861" font-size="11.5" fill="#ccccdc">photos: retry 2 of 10</text>
+  <text x="366" y="888" font-size="11.5" fill="#ccccdc">2026-12-28 11:40:10</text>
+  <text x="504" y="888" font-size="11.5" fill="#ccccdc">server-1</text>
+  <text x="586" y="888" font-size="11.5" fill="#ccccdc">backup</text>
+  <text x="676" y="888" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="888" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="888" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="888" font-size="11.5" fill="#ccccdc">0.6</text>
+  <text x="934" y="888" font-size="11.5" fill="#ccccdc">photos: retry 1 of 10</text>
+  <rect x="355" y="897" width="828" height="27" fill="#1c1f24"/>
+  <text x="366" y="915" font-size="11.5" fill="#ccccdc">2026-12-28 09:27:18</text>
+  <text x="504" y="915" font-size="11.5" fill="#ccccdc">pc-1</text>
+  <text x="586" y="915" font-size="11.5" fill="#ccccdc">smart-check</text>
+  <text x="676" y="915" font-size="11.5" fill="#FF9830"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> warn</text>
+  <text x="744" y="915" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="915" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="915" font-size="11.5" fill="#ccccdc">0.6</text>
+  <text x="934" y="915" font-size="11.5" fill="#ccccdc">Disk sda: 3 reallocated sectors</text>
+  <text x="366" y="942" font-size="11.5" fill="#ccccdc">2026-12-28 08:02:40</text>
+  <text x="504" y="942" font-size="11.5" fill="#ccccdc">pc-1</text>
+  <text x="586" y="942" font-size="11.5" fill="#ccccdc">updates</text>
+  <text x="676" y="942" font-size="11.5" fill="#5794F2"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔵</tspan> info</text>
+  <text x="744" y="942" font-size="11.5" fill="#56A64B">sent</text>
+  <text x="800" y="942" font-size="11.5" fill="#ccccdc">INFRA</text>
+  <text x="856" y="942" font-size="11.5" fill="#ccccdc">0.5</text>
+  <text x="934" y="942" font-size="11.5" fill="#ccccdc">12 packages updated</text>
+  </g>
+</svg>
