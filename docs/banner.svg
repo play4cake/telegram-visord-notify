@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <!-- Banner of the README -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="1.2" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+    <linearGradient id="bb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1d1740"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bb)"/><rect width="1280" height="320" fill="url(#dots)"/>
+  <g transform="translate(58,50)" stroke-linecap="round"><g fill="none" stroke-width="7"><path d="M4 40 H40 Q64 40 74 64" stroke="#ff6f7d"/><path d="M4 110 H66" stroke="#ffb84d"/><path d="M4 180 H40 Q64 180 74 156" stroke="#5ee6a0"/></g><circle cx="6" cy="40" r="11" fill="#ff6f7d"/><circle cx="6" cy="110" r="11" fill="#ffb84d"/><circle cx="6" cy="180" r="11" fill="#5ee6a0"/><circle cx="134" cy="110" r="70" fill="#171233" stroke="url(#box)" stroke-width="12"/><path d="M92 112 L176 78 L160 150 L134 131 L121 145 L119 122 Z" fill="#ffffff"/><path d="M119 122 L164 88 L134 131" fill="#a9c8ee"/></g>
+  <text x="300" y="140" font-family="DejaVu Sans, Noto Sans, sans-serif" font-weight="bold" font-size="46" fill="#ffffff">telegram-visord-notify</text>
+  <text x="302" y="182" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="21" fill="#d9d2ff">One gateway for all your Telegram alerts</text>
+  <text x="302" y="224" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" letter-spacing="1" fill="#a99be0">webhooks  ·  Redis queue  ·  relay  ·  tv-send  ·  Grafana</text>
+  <rect x="920" y="46" width="300" height="46" rx="15" fill="#171233" stroke="#ff6f7d" stroke-opacity="0.7" stroke-width="2"/><circle cx="938" cy="69" r="7" fill="#ff6f7d"/><text x="958" y="75" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ece8ff"><tspan font-weight="bold">crit</tspan> never in a digest</text>
+  <rect x="954" y="104" width="300" height="46" rx="15" fill="#171233" stroke="#ffb84d" stroke-opacity="0.7" stroke-width="2"/><circle cx="972" cy="127" r="7" fill="#ffb84d"/><text x="992" y="133" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ece8ff"><tspan font-weight="bold">×12 in a minute</tspan> → digest</text>
+  <rect x="920" y="162" width="300" height="46" rx="15" fill="#171233" stroke="#5ee6a0" stroke-opacity="0.7" stroke-width="2"/><circle cx="938" cy="185" r="7" fill="#5ee6a0"/><text x="958" y="191" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ece8ff"><tspan font-weight="bold">Kuma + Grafana</tspan> one card</text>
+  <rect x="954" y="220" width="300" height="46" rx="15" fill="#171233" stroke="#7cc4ff" stroke-opacity="0.7" stroke-width="2"/><circle cx="972" cy="243" r="7" fill="#7cc4ff"/><text x="992" y="249" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ece8ff"><tspan font-weight="bold">offline?</tspan> waits in a queue</text>
+</svg>

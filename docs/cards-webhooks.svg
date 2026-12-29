@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="737" viewBox="0 0 760 737">
+  <!-- Illustration: webhook cards. Texts are made by telegram_visord/hooks.py, core.py (glue line) and render.py from made-up data -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.1" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="760" height="737" rx="16" fill="url(#bg)"/>
+  <rect y="64" width="760" height="657" fill="url(#dots)"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <path d="M0 16 A16 16 0 0 1 16 0 H744 A16 16 0 0 1 760 16 V64 H0 Z" fill="#261e50"/><rect y="63" width="760" height="1" fill="#3a3170"/>
+  <path d="M22 32 L30 24 M22 32 L30 40" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="62" cy="32" r="20" fill="url(#hdr)"/><g transform="translate(62 32)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <text x="94" y="28" font-size="17" fill="#ffffff" font-weight="bold">Alerts</text>
+  <text x="94" y="49" font-size="13" fill="#a99be0">6 members</text>
+  <circle cx="686" cy="30" r="7" fill="none" stroke="#c8bdf2" stroke-width="2"/><path d="M691 35 L697 41" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#c8bdf2"><circle cx="730" cy="24" r="2.2"/><circle cx="730" cy="32" r="2.2"/><circle cx="730" cy="40" r="2.2"/></g>
+  <rect x="330.0" y="76" width="100" height="22" rx="11" fill="#231b4a" opacity="0.9"/>
+  <text x="380" y="91.5" font-size="12" fill="#c8bdf2" text-anchor="middle">Today</text>
+  <rect x="72" y="106" width="664" height="223" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="120" width="3.5" height="195" rx="1.75" fill="#ff6f7d"/>
+  <circle cx="44" cy="311" r="16" fill="url(#hdr)"/><g transform="translate(44 311) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="343" width="664" height="223" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="357" width="3.5" height="195" rx="1.75" fill="#5ee6a0"/>
+  <circle cx="44" cy="548" r="16" fill="url(#hdr)"/><g transform="translate(44 548) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <rect x="72" y="580" width="664" height="135" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="594" width="3.5" height="107" rx="1.75" fill="#ffb84d"/>
+  <circle cx="44" cy="697" r="16" fill="url(#hdr)"/><g transform="translate(44 697) scale(0.8)"><path d="M-10 0.2 L9.5 -7.7 L6.2 8.5 L0.7 4.2 L-2.1 7.3 L-2.6 2.2 Z" fill="#ffffff"/></g>
+  <text x="94" y="128" font-size="13" font-weight="bold" fill="#7cc4ff">alerts bot</text>
+  <text x="94" y="152" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔴</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">СЕРВИС НЕДОСТУПЕН</tspan></text>
+  <text x="94" y="174" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">━━━━━━━━━━━━━━━</tspan></text>
+  <text x="94" y="196" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📡</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">cloud</tspan></text>
+  <text x="94" y="218" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔗</tspan> </tspan><tspan fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13.5">https://cloud.example.com</tspan></text>
+  <text x="94" y="240" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📝</tspan> connect ECONNREFUSED 192.0.2.20:443</tspan></text>
+  <text x="94" y="262" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⏱</tspan> С 2026-12-28 14:02:11</tspan></text>
+  <text x="94" y="284" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">➕</tspan> </tspan><tspan fill="#a99be0" font-style="italic" font-size="14">Grafana подтверждает · 14:05:40</tspan></text>
+  <text x="94" y="315" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">uptime-kuma · monitoring</tspan></text>
+  <text x="722" y="317" font-size="12" fill="#8f84c4" text-anchor="end">edited 14:02</text>
+  <text x="94" y="365" font-size="13" font-weight="bold" fill="#7cc4ff">alerts bot</text>
+  <text x="94" y="389" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟢</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">СЕРВИС ВОССТАНОВЛЕН</tspan></text>
+  <text x="94" y="411" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">━━━━━━━━━━━━━━━</tspan></text>
+  <text x="94" y="433" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📡</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">cloud</tspan></text>
+  <text x="94" y="455" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔗</tspan> </tspan><tspan fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13.5">https://cloud.example.com</tspan></text>
+  <text x="94" y="477" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">✅</tspan> Восстановлено в 2026-12-28 14:19:32</tspan></text>
+  <text x="94" y="499" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⏳</tspan> Простой: 17 мин</tspan></text>
+  <text x="94" y="521" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">➕</tspan> </tspan><tspan fill="#a99be0" font-style="italic" font-size="14">Grafana подтверждает · 14:21:02</tspan></text>
+  <text x="94" y="552" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">uptime-kuma · monitoring</tspan></text>
+  <text x="722" y="554" font-size="12" fill="#8f84c4" text-anchor="end">edited 14:19</text>
+  <text x="94" y="602" font-size="13" font-weight="bold" fill="#7cc4ff">alerts bot</text>
+  <text x="94" y="626" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">server-2 CPU usage above threshold</tspan></text>
+  <text x="94" y="648" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">CPU usage averaged 91.20% for the previous 10 minutes.</tspan></text>
+  <text x="94" y="670" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔗</tspan> </tspan><tspan fill="#7cc4ff">Открыть в Beszel</tspan></text>
+  <text x="94" y="701" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14">beszel · server-2</tspan></text>
+  <text x="722" y="703" font-size="12" fill="#8f84c4" text-anchor="end">15:31</text>
+  </g>
+</svg>
