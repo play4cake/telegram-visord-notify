@@ -1,7 +1,11 @@
-"""Minimal Redis client (RESP2 protocol) on the standard library.
+"""EN: Minimal Redis client (RESP2 protocol) on the standard library.
 
-Own client instead of redis-py: the image has no pip dependencies and the build never reaches PyPI.
-Each thread has its own connection (threading.local): one worker's blocking BLMOVE does not hold the others.
+  Own client instead of redis-py: the image has no pip dependencies and the build never reaches PyPI.
+  Each thread has its own connection (threading.local): one worker's blocking BLMOVE does not hold the others.
+RU: Минимальный клиент Redis (протокол RESP2) на стандартной библиотеке.
+
+  Свой клиент вместо redis-py: у образа нет pip-зависимостей, и сборка не ходит в PyPI.
+  У каждого потока своё соединение (threading.local): блокирующий BLMOVE одного потока не держит остальных.
 """
 
 import socket
@@ -9,7 +13,9 @@ import threading
 
 
 class RedisError(Exception):
-    """Error answer from the server (-ERR ...)."""
+    """EN: Error answer from the server (-ERR ...).
+    RU: Ответ сервера с ошибкой (-ERR ...).
+    """
 
 
 class Redis:
@@ -20,7 +26,7 @@ class Redis:
         self.timeout = timeout
         self._local = threading.local()
 
-    # --- connection -----------------------------------------------------------------------------------------
+    # --- connection · соединение ----------------------------------------------------------------------------
     def _conn(self):
         c = getattr(self._local, "conn", None)
         if c is None:
@@ -89,7 +95,9 @@ class Redis:
         return self._read(f)
 
     def execute(self, *args, timeout=None):
-        """One command. A broken connection -> one reconnect attempt, then an exception."""
+        """EN: One command. A broken connection -> one reconnect attempt, then an exception.
+        RU: Одна команда. Обрыв соединения -> одна попытка переподключиться, потом исключение.
+        """
         t = self.timeout if timeout is None else timeout
         for attempt in (1, 2):
             try:
@@ -103,12 +111,14 @@ class Redis:
         return None
 
     def transaction(self, commands):
-        """MULTI ... EXEC: all commands or none. Returns the list of EXEC answers."""
+        """EN: MULTI ... EXEC: all commands or none. Returns the list of EXEC answers.
+        RU: MULTI ... EXEC: все команды или ни одной. Возвращает список ответов EXEC.
+        """
         c = self._conn()
         try:
             self._roundtrip(c, ("MULTI",), self.timeout)
             for cmd in commands:
-                self._roundtrip(c, cmd, self.timeout)  # +QUEUED
+                self._roundtrip(c, cmd, self.timeout)  # the answer is +QUEUED · ответ +QUEUED
             return self._roundtrip(c, ("EXEC",), self.timeout)
         except (OSError, ConnectionError):
             self.close()

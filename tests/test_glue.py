@@ -1,4 +1,6 @@
-"""0.3.0: Kuma + Grafana glue into one card per target (core._glue_*, hooks «_glue», telegram.edit)."""
+"""EN: 0.3.0: Kuma + Grafana glue into one card per target (core._glue_*, hooks «_glue», telegram.edit).
+RU: 0.3.0: склейка Kuma + Grafana в одну карточку на цель (core._glue_*, hooks «_glue», telegram.edit).
+"""
 import copy
 import json
 import unittest
@@ -38,14 +40,14 @@ class Adapters(unittest.TestCase):
         self.assertEqual(hooks.grafana(grafana("resolved"), TZ)["_glue"]["state"], "up")
 
     def test_no_glue_fields(self):
-        self.assertNotIn("_glue", hooks.grafana(grafana(name=None), TZ))                 # no kuma_name
+        self.assertNotIn("_glue", hooks.grafana(grafana(name=None), TZ))                 # no kuma_name · нет kuma_name
         pending = copy.deepcopy(KUMA_DOWN)
         pending["heartbeat"]["status"] = 2
-        self.assertNotIn("_glue", hooks.kuma(pending, TZ))                               # pending
-        self.assertNotIn("_glue", hooks.kuma({"msg": "Testing"}, TZ))                    # test button
+        self.assertNotIn("_glue", hooks.kuma(pending, TZ))                               # pending · «под вопросом»
+        self.assertNotIn("_glue", hooks.kuma({"msg": "Testing"}, TZ))                    # test button · кнопка теста
         mixed = grafana()
         mixed["alerts"].append(dict(mixed["alerts"][0], status="resolved"))
-        self.assertNotIn("_glue", hooks.grafana(mixed, TZ))                              # mixed states
+        self.assertNotIn("_glue", hooks.grafana(mixed, TZ))                              # mixed states · разные состояния
 
     def test_norm(self):
         self.assertEqual(hooks.glue_norm("  Web@NextCloud   \\ Cloud "), "web@nextcloud \\ cloud")
@@ -73,7 +75,9 @@ class Glue(Base):
         return line in self.core.metrics_text()
 
     def test_race_first_still_queued(self):
-        """Both arrived while the first is queued: the line goes out with the first card, no edit."""
+        """EN: Both arrived while the first is queued: the line goes out with the first card, no edit.
+        RU: Обе пришли, пока первая в очереди: строка уходит вместе с первой карточкой, правки нет.
+        """
         c1, o1 = self.hook("kuma", KUMA_DOWN)
         c2, o2 = self.hook("grafana", grafana(name="  WEB@nextcloud   \\ cloud.example.com "))
         self.assertEqual((c1, c2), (202, 202))
@@ -84,7 +88,9 @@ class Glue(Base):
         text = self.tg.sent[0]["text"]
         self.assertIn("СЕРВИС НЕДОСТУПЕН", text)
         self.assertIn("➕ <i>Grafana подтверждает · ", text)
-        self.assertEqual(text.count("<i>uptime-kuma · dc/host1</i>"), 1)               # one footer, at the bottom
+        # EN: one footer, at the bottom
+        # RU: подпись одна, внизу
+        self.assertEqual(text.count("<i>uptime-kuma · dc/host1</i>"), 1)
         self.assertTrue(text.rstrip().endswith("<i>uptime-kuma · dc/host1</i>"))
         self.assertEqual(self.core.store.get(o2["id"])["status"], "glued")
         self.assertTrue(self.metric('tv_glued_total{how="queued",source="grafana"} 1'))
@@ -93,7 +99,9 @@ class Glue(Base):
         self.assertEqual(rec["uptime-kuma"]["glued_to"], "")
 
     def test_edit_by_message_id(self):
-        """The first was already sent: the second is appended by editing message_id."""
+        """EN: The first was already sent: the second is appended by editing message_id.
+        RU: Первая уже отправлена: вторая дописывается правкой по message_id.
+        """
         _, o1 = self.hook("grafana", grafana())
         self.drain()
         first = self.core.store.get(o1["id"])
@@ -150,7 +158,9 @@ class Glue(Base):
         self.assertEqual(self.tg.edits, [])
 
     def test_state_change_closes_window(self):
-        """down -> up from Kuma, then a late down from Grafana: it does not stick to the old down."""
+        """EN: down -> up from Kuma, then a late down from Grafana: it does not stick to the old down.
+        RU: down -> up от Kuma, потом запоздалый down от Grafana: к старому down он не прилипает.
+        """
         self.hook("kuma", KUMA_DOWN)
         self.hook("kuma", kuma_up())
         _, o3 = self.hook("grafana", grafana())
@@ -159,7 +169,9 @@ class Glue(Base):
         self.assertEqual(len(self.tg.sent), 3)
 
     def test_up_glued_even_if_first_silent(self):
-        """Recoveries (info): first silent, second loud - glued; the sound rule is for crit only."""
+        """EN: Recoveries (info): first silent, second loud - glued; the sound rule is for crit only.
+        RU: Восстановления (info): первая без звука, вторая со звуком - склеиваются; правило звука только для crit.
+        """
         _, o1 = self.hook("kuma", kuma_up(), silent=True)
         _, o2 = self.hook("grafana", grafana("resolved"))
         self.assertEqual(o2["glued_to"], o1["id"])
@@ -192,13 +204,17 @@ class Glue(Base):
     def test_same_source_twice_separate(self):
         self.hook("kuma", KUMA_DOWN)
         other = copy.deepcopy(KUMA_DOWN)
-        other["heartbeat"]["msg"] = "timeout"            # different text - not an exact duplicate
+        # EN: different text - not an exact duplicate
+        # RU: другой текст - не точный дубль
+        other["heartbeat"]["msg"] = "timeout"
         _, o2 = self.hook("kuma", other)
         self.assertNotIn("glued_to", o2)
         self.hook("grafana", grafana())
         g2 = grafana()
         g2["alerts"][0]["startsAt"] = "2026-12-27T21:41:00Z"
-        _, o4 = self.hook("grafana", g2)                  # a second Grafana card does not stick to it
+        # EN: a second Grafana card does not stick to it
+        # RU: вторая карточка Grafana к ней не прилипает
+        _, o4 = self.hook("grafana", g2)
         self.assertNotIn("glued_to", o4)
 
     def test_target_gone_separate(self):
@@ -213,9 +229,11 @@ class Glue(Base):
         self.tg.script = [telegram.Result(telegram.DROP, 400, 0, "message is too long")]
         self.hook("kuma", KUMA_DOWN)
         _, o2 = self.hook("grafana", grafana())
-        self.assertIn("glued_to", o2)                     # at intake the first is still queued
+        self.assertIn("glued_to", o2)                     # at intake the first is still queued · при приёме первая ещё в очереди
         self.drain()
-        self.assertEqual(len(self.tg.sent), 2)            # the first was dropped - the second went alone
+        # EN: the first was dropped - the second went alone
+        # RU: первую выбросили - вторая ушла сама
+        self.assertEqual(len(self.tg.sent), 2)
         self.assertTrue(self.metric('tv_glue_separate_total{reason="target_not_sent",source="grafana"} 1'))
 
     def test_window_off(self):
@@ -236,9 +254,13 @@ class Glue(Base):
         self.hook("kuma", kuma_up("другой монитор"))
         _, o2 = self.hook("kuma", kuma_up())
         self.assertEqual(o2, {"digest": True})
-        self.assertEqual(len([k for k in self.r.kv if k.startswith("tv:gl:")]), 1)   # only the other monitor
+        # EN: only the other monitor
+        # RU: только другой монитор
+        self.assertEqual(len([k for k in self.r.kv if k.startswith("tv:gl:")]), 1)
         _, o3 = self.hook("grafana", grafana("resolved"))
-        self.assertNotIn("glued_to", o3)                  # does not stick to a card that went to a digest
+        # EN: does not stick to a card that went to a digest
+        # RU: не прилипает к карточке, ушедшей в сводку
+        self.assertNotIn("glued_to", o3)
 
     def test_send_api_never_glues(self):
         b = json.dumps({"service": "uptime-kuma", "text": "x", "level": "crit"}).encode()

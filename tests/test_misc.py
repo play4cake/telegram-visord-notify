@@ -52,7 +52,9 @@ class TestRender(unittest.TestCase):
 
 
 class FakeServer:
-    """RESP server on a socket: answers every command with predefined bytes."""
+    """EN: RESP server on a socket: answers every command with predefined bytes.
+    RU: Сервер RESP на сокете: на каждую команду отвечает заранее заданными байтами.
+    """
 
     def __init__(self, replies):
         self.replies = list(replies)
@@ -164,7 +166,8 @@ class TestRelay(unittest.TestCase):
         self.assertIn("снова доступно", self.direct[1])
 
     def test_auth_error_does_not_block_spool(self):
-        # a 401 from the core at the head of the queue must not block the queue
+        # EN: a 401 from the core at the head of the queue must not block the queue
+        # RU: 401 от ядра во главе очереди не должен держать очередь
         self.core_up = False
         for i in range(3):
             self.relay.accept("key-pc", self.b(str(i)))
@@ -182,7 +185,8 @@ class TestRelay(unittest.TestCase):
         self.assertIn('reason="401"', self.relay.metrics_text())
 
     def test_stuck_queue_alert_while_core_answers(self):
-        # the core answers /healthz but does not accept (503) - warning by queue age
+        # EN: the core answers /healthz but does not accept (503) - warning by queue age
+        # RU: ядро отвечает на /healthz, но не принимает (503) - предупреждение по возрасту очереди
         self.core_up = False
         self.relay.accept("key-pc", self.b())
         self.core_up = True

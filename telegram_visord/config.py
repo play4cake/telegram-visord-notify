@@ -1,17 +1,31 @@
-"""Settings from environment variables (for example a podman/docker env file, mode 600 on the host).
+"""EN: Settings from environment variables (for example a podman/docker env file, mode 600 on the host).
 
-Bots:      TV_BOT_<NAME>=<token>             e.g. TV_BOT_MAIN=123456:abc...
-Chat:      TV_CHAT_ID=-100...                shared by all bots; a bot's own chat: TV_BOT_<NAME>_CHAT=-100...
-Clients:   TV_CLIENT_<NAME>=<bot>|<label>|<sha256 of the key>[|override]
-           label - shown at the bottom in italics as «service · label»; override - the client may set its own
-           host in a message (for a service that reports on behalf of other machines).
-Topics:    TV_TOPIC_<TOPIC>=<message_thread_id>  INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (no topic -> General)
-Storm:     TV_STORM_LIMIT=5 TV_STORM_WINDOW=60 - more than 5 non-critical messages a minute from one service ->
-           the rest come as one digest.
-Reading:   TV_READ_TOKEN_SHA256=<sha256> - key for /api/recent (Grafana Infinity).
-Webhooks:  TV_HOOK_TZ=+00:00 - time zone of the times in Kuma/Grafana/Beszel cards (0.2.0).
-           TV_GRAFANA_HOSTS=<source>=<label>,... - Grafana label «source» -> host label (for override clients).
-The client key itself is never stored in the core's settings - only its sha256.
+  Bots:      TV_BOT_<NAME>=<token>             e.g. TV_BOT_MAIN=123456:abc...
+  Chat:      TV_CHAT_ID=-100...                shared by all bots; a bot's own chat: TV_BOT_<NAME>_CHAT=-100...
+  Clients:   TV_CLIENT_<NAME>=<bot>|<label>|<sha256 of the key>[|override]
+             label - shown at the bottom in italics as «service · label»; override - the client may set its own
+             host in a message (for a service that reports on behalf of other machines).
+  Topics:    TV_TOPIC_<TOPIC>=<message_thread_id>  INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (no topic -> General)
+  Storm:     TV_STORM_LIMIT=5 TV_STORM_WINDOW=60 - more than 5 non-critical messages a minute from one service ->
+             the rest come as one digest.
+  Reading:   TV_READ_TOKEN_SHA256=<sha256> - key for /api/recent (Grafana Infinity).
+  Webhooks:  TV_HOOK_TZ=+00:00 - time zone of the times in Kuma/Grafana/Beszel cards (0.2.0).
+             TV_GRAFANA_HOSTS=<source>=<label>,... - Grafana label «source» -> host label (for override clients).
+  The client key itself is never stored in the core's settings - only its sha256.
+RU: Настройки из переменных окружения (например env-файл podman/docker, права 600 на хосте).
+
+  Боты:      TV_BOT_<ИМЯ>=<токен>              например TV_BOT_MAIN=123456:abc...
+  Чат:       TV_CHAT_ID=-100...                общий для всех ботов; свой чат бота: TV_BOT_<ИМЯ>_CHAT=-100...
+  Клиенты:   TV_CLIENT_<ИМЯ>=<бот>|<подпись>|<sha256 ключа>[|override]
+             подпись - внизу курсивом «служба · подпись»; override - клиент может указать в сообщении
+             свой host (для службы, которая сообщает от имени других машин).
+  Темы:      TV_TOPIC_<ТЕМА>=<message_thread_id>  INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (нет темы -> General)
+  Шторм:     TV_STORM_LIMIT=5 TV_STORM_WINDOW=60 - больше 5 некритичных сообщений в минуту от одной службы ->
+             остальные приходят одной сводкой.
+  Чтение:    TV_READ_TOKEN_SHA256=<sha256> - ключ для /api/recent (Grafana Infinity).
+  Вебхуки:   TV_HOOK_TZ=+00:00 - часовой пояс времени в карточках Kuma/Grafana/Beszel (0.2.0).
+             TV_GRAFANA_HOSTS=<source>=<подпись>,... - метка Grafana «source» -> подпись хоста (для клиентов с override).
+  Сам ключ клиента в настройках ядра не хранится - только его sha256.
 """
 
 import hashlib
@@ -77,7 +91,9 @@ class Client:
 
 
 def parse_clients(env, bots=None):
-    """TV_CLIENT_* -> {sha256: Client}. bots=None - do not check bot names (the relay has no bots)."""
+    """EN: TV_CLIENT_* -> {sha256: Client}. bots=None - do not check bot names (the relay has no bots).
+    RU: TV_CLIENT_* -> {sha256: Client}. bots=None - не проверять имена ботов (у ретранслятора ботов нет).
+    """
     clients = {}
     for key, raw in sorted(env.items()):
         if not key.startswith("TV_CLIENT_"):
@@ -102,7 +118,9 @@ def parse_clients(env, bots=None):
 
 
 def parse_grafana_hosts(raw):
-    """«src1=label 1,src2=label2» -> {"src1": "label 1", "src2": "label2"}."""
+    """EN: «src1=label 1,src2=label2» -> {"src1": "label 1", "src2": "label2"}.
+    RU: «src1=подпись 1,src2=подпись2» -> {"src1": "подпись 1", "src2": "подпись2"}.
+    """
     out = {}
     for item in (raw or "").split(","):
         if not item.strip():
@@ -123,25 +141,30 @@ class CoreConfig:
         self.redis_port = _int(env, "REDIS_PORT", 6379, 1, 65535)
         self.redis_password = env.get("REDIS_PASSWORD", "")
         self.api = env.get("TG_API_BASE", "https://api.telegram.org").rstrip("/")
-        # strict rotation: Redis itself drops everything older than a day (TTL)
+        # EN: strict rotation: Redis itself drops everything older than a day (TTL)
+        # RU: строгая ротация: всё старше суток Redis выбрасывает сам (TTL)
         self.ttl = _int(env, "TV_TTL_SECONDS", 86400, 600, 7 * 86400)
         self.hist_max = _int(env, "TV_HISTORY_MAX", 5000, 100, 100000)
-        # Telegram: about 20 messages a minute per bot in a group -> at most one every 3 s
+        # EN: Telegram: about 20 messages a minute per bot in a group -> at most one every 3 s
+        # RU: Telegram: около 20 сообщений в минуту на бота в группе -> не чаще одного раза в 3 с
         self.min_interval = _float(env, "TV_MIN_INTERVAL", 3.0, 0.0, 60.0)
         self.dup_window = _int(env, "TV_DUP_WINDOW", 60, 0, 3600)
         self.broken_pause = _int(env, "TV_BROKEN_PAUSE", 300, 1, 3600)
         self.read_sha = env.get("TV_READ_TOKEN_SHA256", "").strip().lower()
         if self.read_sha and not SHA_RE.match(self.read_sha):
             raise ConfigError("TV_READ_TOKEN_SHA256: 64 hex")
-        self.storm_limit = _int(env, "TV_STORM_LIMIT", 5, 0, 1000)  # 0 - no digests
+        self.storm_limit = _int(env, "TV_STORM_LIMIT", 5, 0, 1000)  # 0 - no digests · 0 - без сводок
         self.storm_window = _int(env, "TV_STORM_WINDOW", 60, 10, 3600)
-        # 0.2.0: time zone of the times in webhook cards (Grafana sends UTC)
+        # EN: 0.2.0: time zone of the times in webhook cards (Grafana sends UTC)
+        # RU: 0.2.0: часовой пояс времени в карточках вебхуков (Grafana отдаёт UTC)
         self.hook_tz = env.get("TV_HOOK_TZ", "+00:00").strip()
         if not re.fullmatch(r"[+-]\d{1,2}:?\d{2}", self.hook_tz):
             raise ConfigError("TV_HOOK_TZ: an offset like +04:00")
         self.grafana_hosts = parse_grafana_hosts(env.get("TV_GRAFANA_HOSTS", ""))
-        # 0.3.0: window for gluing Kuma + Grafana cards about one target into one card, s; 0 - off.
-        # A Grafana rule with for=15m and a slow scrape interval fires 10-25 min after Kuma, hence 30 min.
+        # EN: 0.3.0: window for gluing Kuma + Grafana cards about one target into one card, s; 0 - off.
+        #   A Grafana rule with for=15m and a slow scrape interval fires 10-25 min after Kuma, hence 30 min.
+        # RU: 0.3.0: окно склейки карточек Kuma + Grafana об одной цели в одну карточку, с; 0 - выключено.
+        #   Правило Grafana с for=15m и редким опросом срабатывает через 10-25 мин после Kuma, поэтому 30 мин.
         self.glue_window = _int(env, "TV_GLUE_WINDOW", 1800, 0, 7200)
         self.topics = {}
         for key, raw in sorted(env.items()):
@@ -185,7 +208,8 @@ class RelayConfig:
         self.down_alert_after = _int(env, "TV_DOWN_ALERT_AFTER", 600, 30, 86400)
         self.rate_per_min = _int(env, "TV_RATE_PER_MIN", 120, 1, 100000)
         self.label = env.get("HOST_LABEL", "relay")
-        # fallback for «core unreachable»: a bot of the relay's own host, straight to Telegram
+        # EN: fallback for «core unreachable»: a bot of the relay's own host, straight to Telegram
+        # RU: запасной путь для «ядро недоступно»: бот хоста самого ретранслятора, напрямую в Telegram
         self.fb_token = env.get("TG_BOT_TOKEN", "").strip()
         self.fb_chat = env.get("TG_CHAT_ID", "").strip()
         self.api = env.get("TG_API_BASE", "https://api.telegram.org").rstrip("/")

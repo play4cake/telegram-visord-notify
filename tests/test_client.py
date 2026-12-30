@@ -1,4 +1,6 @@
-"""tv-send: sending, queue while the gateway is unreachable, flush order, fallback."""
+"""EN: tv-send: sending, queue while the gateway is unreachable, flush order, fallback.
+RU: tv-send: отправка, очередь при недоступном визоре, порядок досылки, запасной путь.
+"""
 
 import importlib.machinery
 import importlib.util
@@ -94,7 +96,7 @@ class TestClient(unittest.TestCase):
         self.assertEqual(self.spool(), [])
 
     def test_down_then_flush_in_order(self):
-        self.write_conf("http://127.0.0.1:9")  # nobody listens
+        self.write_conf("http://127.0.0.1:9")  # nobody listens · никто не слушает
         for i in range(3):
             self.assertEqual(self.m.main(["-s", "hw-error-notify", "-t", "m%d" % i]), 0)
             time.sleep(0.002)
@@ -114,14 +116,15 @@ class TestClient(unittest.TestCase):
         sent = []
         self.m.direct = lambda payload, waited, why=None: sent.append(payload["text"]) or True
         self.m.main(["-s", "x", "-t", "старое"])
-        self.assertEqual(len(self.spool()), 1)  # younger than a second - waits
+        self.assertEqual(len(self.spool()), 1)  # younger than a second - waits · младше секунды - ждёт
         time.sleep(1.1)
         self.m.main(["--flush"])
         self.assertEqual(sent, ["старое"])
         self.assertEqual(self.spool(), [])
 
     def test_unknown_key_not_spooled(self):
-        # 401/403 must not be queued (it would never be accepted later)
+        # EN: 401/403 must not be queued (it would never be accepted later)
+        # RU: 401/403 нельзя класть в очередь (позже его тоже не примут)
         self.v.code = 401
         sent = []
         self.m.direct = lambda payload, waited, why=None: sent.append(why) or True

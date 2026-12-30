@@ -1,28 +1,51 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""tv-send - client of telegram-visord-notify for servers and PCs. Standard library only, Python 3.8+.
+"""EN: tv-send - client of telegram-visord-notify for servers and PCs. Standard library only, Python 3.8+.
 
-Services hand their alerts to the gateway instead of each of them writing to Telegram itself.
-  TV_URL is the core (for example http://192.0.2.10:9890 over a private network) or a relay
-  (for example https://alerts.example.com for machines that cannot reach the core).
-Gateway unreachable -> the message waits in /var/lib/telegram-visord/spool (up to 200, one day) and is sent in order
-(timer telegram-visord-flush, once a minute). If TV_FALLBACK_AFTER > 0 (e.g. 600) and a message waits longer, it goes
-straight to Telegram with the host's own bot from TV_FALLBACK_ENV (default /etc/container-notify.env: TG_BOT_TOKEN,
-TG_CHAT_ID, HOST_LABEL) with the note «мимо визора» (bypassed the gateway). TV_FALLBACK_AFTER=0 - only wait.
+  Services hand their alerts to the gateway instead of each of them writing to Telegram itself.
+    TV_URL is the core (for example http://192.0.2.10:9890 over a private network) or a relay
+    (for example https://alerts.example.com for machines that cannot reach the core).
+  Gateway unreachable -> the message waits in /var/lib/telegram-visord/spool (up to 200, one day) and is sent in order
+  (timer telegram-visord-flush, once a minute). If TV_FALLBACK_AFTER > 0 (e.g. 600) and a message waits longer, it goes
+  straight to Telegram with the host's own bot from TV_FALLBACK_ENV (default /etc/container-notify.env: TG_BOT_TOKEN,
+  TG_CHAT_ID, HOST_LABEL) with the note «мимо визора» (bypassed the gateway). TV_FALLBACK_AFTER=0 - only wait.
 
-Usage:
-  echo "<b>text</b>" | tv-send -s hw-error-notify -l crit
-  tv-send -s my-backup -l info -t "12 packages updated"
-    -l crit|warn|info   severity (default warn; info - silent)
-    -q / --loud         silent / with sound (overrides -l)
-    -d KEY              dedup: a second message with the same key within --dedup-ttl (600 s) is not sent
-    -H HOST             label on behalf of another host (only for clients with override)
-    -T TOPIC            INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (default - by service name)
-    --markup JSON       inline buttons: {"inline_keyboard":[[{"text":"...","url":"..."}]]}
-  tv-send --flush | --status | --test
-Exit codes: 0 - sent or queued; 1 - no settings; 2 - bad request (400/413, bad arguments)
-  or the gateway does not know TV_TOKEN (401/403: not queued; sent directly if the fallback is configured).
-Settings: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
+  Usage:
+    echo "<b>text</b>" | tv-send -s hw-error-notify -l crit
+    tv-send -s my-backup -l info -t "12 packages updated"
+      -l crit|warn|info   severity (default warn; info - silent)
+      -q / --loud         silent / with sound (overrides -l)
+      -d KEY              dedup: a second message with the same key within --dedup-ttl (600 s) is not sent
+      -H HOST             label on behalf of another host (only for clients with override)
+      -T TOPIC            INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (default - by service name)
+      --markup JSON       inline buttons: {"inline_keyboard":[[{"text":"...","url":"..."}]]}
+    tv-send --flush | --status | --test
+  Exit codes: 0 - sent or queued; 1 - no settings; 2 - bad request (400/413, bad arguments)
+    or the gateway does not know TV_TOKEN (401/403: not queued; sent directly if the fallback is configured).
+  Settings: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
+RU: tv-send - клиент telegram-visord-notify для серверов и ПК. Только стандартная библиотека, Python 3.8+.
+
+  Службы отдают алерты визору, а не пишут в Telegram каждая сама.
+    TV_URL - это ядро (например http://192.0.2.10:9890 по частной сети) или ретранслятор
+    (например https://alerts.example.com для машин, которые до ядра не достают).
+  Визор недоступен -> сообщение ждёт в /var/lib/telegram-visord/spool (до 200 штук, сутки) и досылается по порядку
+  (таймер telegram-visord-flush, раз в минуту). Если TV_FALLBACK_AFTER > 0 (например 600) и сообщение ждёт дольше, оно
+  уходит напрямую в Telegram ботом самого хоста из TV_FALLBACK_ENV (по умолчанию /etc/container-notify.env: TG_BOT_TOKEN,
+  TG_CHAT_ID, HOST_LABEL) с пометкой «мимо визора». TV_FALLBACK_AFTER=0 - только ждать.
+
+  Использование:
+    echo "<b>текст</b>" | tv-send -s hw-error-notify -l crit
+    tv-send -s my-backup -l info -t "обновлено 12 пакетов"
+      -l crit|warn|info   важность (по умолчанию warn; info - без звука)
+      -q / --loud         без звука / со звуком (важнее, чем -l)
+      -d КЛЮЧ             склейка дублей: второе сообщение с тем же ключом за --dedup-ttl (600 с) не отправляется
+      -H ХОСТ             подпись от имени другого хоста (только клиентам с override)
+      -T ТЕМА             INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS (по умолчанию - по имени службы)
+      --markup JSON       inline-кнопки: {"inline_keyboard":[[{"text":"...","url":"..."}]]}
+    tv-send --flush | --status | --test
+  Коды выхода: 0 - отправлено или в очереди; 1 - нет настроек; 2 - плохой запрос (400/413, неверные аргументы)
+    или визор не знает TV_TOKEN (401/403: в очередь не кладётся; уходит напрямую, если настроен запасной путь).
+  Настройки: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
 """
 
 import argparse
@@ -81,7 +104,9 @@ def post(url, token, payload, timeout=10):
 
 
 def direct(payload, waited, why=None):
-    """Fallback around the gateway: the host's bot from TV_FALLBACK_ENV. -> True if Telegram accepted it."""
+    """EN: Fallback around the gateway: the host's bot from TV_FALLBACK_ENV. -> True if Telegram accepted it.
+    RU: Запасной путь мимо визора: бот хоста из TV_FALLBACK_ENV. -> True, если Telegram принял.
+    """
     env = read_env(FALLBACK_ENV)
     tok, chat = env.get("TG_BOT_TOKEN", ""), env.get("TG_CHAT_ID", "")
     if not tok or not chat:
@@ -100,15 +125,20 @@ def direct(payload, waited, why=None):
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status == 200
     except urllib.error.HTTPError as e:
-        return e.code in (400, 413)  # the message itself does not fit - do not try again
+        # EN: the message itself does not fit - do not try again
+        # RU: само сообщение не подходит - больше не пробуем
+        return e.code in (400, 413)
     except (OSError, ValueError):
         return False
 
 
 class Spool:
-    # Writing to the queue takes no lock (unique names, tmp + rename); only flushing takes a lock, and a
-    # non-blocking one: if it is busy, another process is already flushing. (Holding flock during network
-    # requests made parallel senders wait for minutes while the gateway was down.)
+    # EN: Writing to the queue takes no lock (unique names, tmp + rename); only flushing takes a lock, and a
+    #   non-blocking one: if it is busy, another process is already flushing. (Holding flock during network
+    #   requests made parallel senders wait for minutes while the gateway was down.)
+    # RU: Запись в очередь идёт без блокировки (имена уникальны, tmp + rename); блокировку берёт только досылка, причём
+    #   неблокирующую: занято - значит, досылает другой процесс. (Когда flock держали на время сетевых запросов,
+    #   параллельные отправители ждали минутами, пока визор был недоступен.)
     def __init__(self):
         os.makedirs(SPOOL, mode=0o700, exist_ok=True)
 
@@ -116,7 +146,8 @@ class Spool:
         return sorted(f for f in os.listdir(SPOOL) if f.endswith(".json"))
 
     def put(self, payload):
-        # nanoseconds + counter: order by name = order of sending (milliseconds+random mixed the order up)
+        # EN: nanoseconds + counter: order by name = order of sending (milliseconds+random mixed the order up)
+        # RU: наносекунды + счётчик: порядок по имени = порядок отправки (миллисекунды + случайное путали порядок)
         name = "%020d-%06d.json" % (time.time_ns(), next(_SEQ) % 1000000)
         tmp = os.path.join(SPOOL, name + ".tmp")
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -137,7 +168,9 @@ class Spool:
             pass
 
     def flush(self, conf):
-        """-> how many are left in the queue (None - another process is already flushing)."""
+        """EN: -> how many are left in the queue (None - another process is already flushing).
+        RU: -> сколько осталось в очереди (None - досылку уже ведёт другой процесс).
+        """
         with open(os.path.join(SPOOL, ".lock"), "a") as lockf:
             try:
                 fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -168,7 +201,9 @@ class Spool:
                     err("the gateway rejected message %s (%d) - dropped" % (payload.get("service"), code))
                 self.rm(name)
                 continue
-            if code in (401, 403):  # key rejected - no point in waiting: send directly (if configured) or drop
+            # EN: key rejected - no point in waiting: send directly (if configured) or drop
+            # RU: ключ не принят - ждать бесполезно: отправить напрямую (если настроено) или выбросить
+            if code in (401, 403):
                 if not direct(payload, age, "визор не принял ключ"):
                     err("the gateway rejected TV_TOKEN (%d) - message %s dropped" % (code, payload.get("service")))
                 self.rm(name)
@@ -176,7 +211,9 @@ class Spool:
             if fb_after > 0 and age >= fb_after and direct(payload, age):
                 self.rm(name)
                 continue
-            break  # gateway unreachable - keep the order, wait for the next run
+            # EN: gateway unreachable - keep the order, wait for the next run
+            # RU: визор недоступен - порядок сохраняем, ждём следующего запуска
+            break
         return len(self.files())
 
 
@@ -253,7 +290,9 @@ def main(argv):
             return 2
 
     sp = Spool()
-    if sp.files():  # the queue is not empty - append (order), flush unless someone else is flushing
+    # EN: the queue is not empty - append (order), flush unless someone else is flushing
+    # RU: очередь не пуста - новое в конец (порядок) и досылка, если её никто не ведёт
+    if sp.files():
         sp.put(payload)
         sp.flush(conf)
         return 0
@@ -263,13 +302,17 @@ def main(argv):
     if code in (400, 413):
         err("the gateway rejected it (%d): %s" % (code, body[:300].decode("utf-8", "replace")))
         return 2
-    if code in (401, 403):  # not queued: a rejected key would never be accepted later
+    # EN: not queued: a rejected key would never be accepted later
+    # RU: в очередь не кладём: непринятый ключ не примут и позже
+    if code in (401, 403):
         err("the gateway rejected TV_TOKEN (%d) - check %s" % (code, CONF))
         if direct(payload, 0, "визор не принял ключ"):
             err("sent directly with the host's bot")
         return 2
     err("the gateway answered %d - queued" % code if code else "gateway unreachable - queued")
-    sp.put(payload)  # flushed by the telegram-visord-flush timer (no second timeout here)
+    # EN: flushed by the telegram-visord-flush timer (no second timeout here)
+    # RU: дошлёт таймер telegram-visord-flush (второго таймаута здесь нет)
+    sp.put(payload)
     return 0
 
 

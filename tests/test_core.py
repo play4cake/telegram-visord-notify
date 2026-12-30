@@ -126,7 +126,9 @@ class TestAccept(Base):
         c.accept("key-pc", body(host="чужой"))
         self.drain("CUSTOM")
         self.assertIn("desktop-hdd-stats · pc-2", self.tg.sent[0]["text"])
-        self.assertIn("hw-error-notify · my-pc", self.tg.sent[1]["text"])  # without override the host is not changed
+        # EN: without override the host is not changed
+        # RU: без override host не меняется
+        self.assertIn("hw-error-notify · my-pc", self.tg.sent[1]["text"])
 
     def test_redis_down_503(self):
         c = self.make()
@@ -134,7 +136,8 @@ class TestAccept(Base):
         self.assertEqual(c.accept("key-srv1", body())[0], 503)
 
     def test_failed_enqueue_releases_dedup(self):
-        # dedup keys are released when enqueueing fails, so a retry after 503 is not a duplicate
+        # EN: dedup keys are released when enqueueing fails, so a retry after 503 is not a duplicate
+        # RU: ключи дублей снимаются, если запись в очередь не удалась, поэтому повтор после 503 - не дубль
         c = self.make()
         real = c.store.enqueue
 
@@ -162,7 +165,9 @@ class TestAccept(Base):
 
 
 class TestServiceVersion(Base):
-    """0.4.0: «name X.Y.Z» - in full in the footer, without the version in metrics/storm/duplicates."""
+    """EN: 0.4.0: «name X.Y.Z» - in full in the footer, without the version in metrics/storm/duplicates.
+    RU: 0.4.0: «имя X.Y.Z» - целиком в подписи, без версии в метриках/шторме/дублях.
+    """
     def test_service_key(self):
         from telegram_visord.core import service_key
         for full, key in (("snapd-daily-cleaner 1.5.0", "snapd-daily-cleaner"), ("container-notify 1.3.0", "container-notify"),
@@ -183,7 +188,9 @@ class TestServiceVersion(Base):
     def test_duplicate_across_versions(self):
         c = self.make()
         self.assertEqual(c.accept("key-srv1", body(service="a 1.0.0"))[0], 202)
-        self.assertEqual(c.accept("key-srv1", body(service="a 1.1.0"))[0], 200)   # same text, same service
+        # EN: same text, same service
+        # RU: тот же текст, та же служба
+        self.assertEqual(c.accept("key-srv1", body(service="a 1.1.0"))[0], 200)
 
     def test_storm_counts_all_versions(self):
         self.make()
@@ -244,7 +251,7 @@ class TestSendOutcomes(Base):
         self.make()
         self.core.accept("key-srv1", body(text="1"))
         self.core.accept("key-srv1", body(text="2"))
-        mid = self.core.store.claim("MAIN", 0)  # «crashed» while sending
+        mid = self.core.store.claim("MAIN", 0)  # «crashed» while sending · «упали» посреди отправки
         self.assertTrue(mid)
         self.assertEqual(self.core.store.recover("MAIN"), 1)
         self.drain()
@@ -265,7 +272,7 @@ class TestStorm(Base):
         for i in range(3):
             self.core.accept("key-srv1", body(text="c%d" % i, level="crit"))
         self.drain()
-        self.assertEqual(len(self.tg.sent), 5 + 3)  # 5 regular + all crit
+        self.assertEqual(len(self.tg.sent), 5 + 3)  # 5 regular + all crit · 5 обычных + все crit
         self.assertEqual(self.core.flush_digests(now=time.time() + 120), 1)
         self.drain()
         digest = self.tg.sent[-1]["text"]

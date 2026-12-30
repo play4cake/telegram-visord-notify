@@ -1,9 +1,15 @@
-"""Image commands (ALWAYS give one explicitly):
-  core         the gateway core
-  relay        the relay (entry point for machines that cannot reach the core directly)
-  healthcheck  GET http://127.0.0.1:$STATUS_PORT/healthz -> exit code 0/1 (container HealthCmd)
-  send-test    one test message from every bot (through the queue of the running core)
-  check-config [core|relay]  check the environment variables and exit
+"""EN: Image commands (ALWAYS give one explicitly):
+    core         the gateway core
+    relay        the relay (entry point for machines that cannot reach the core directly)
+    healthcheck  GET http://127.0.0.1:$STATUS_PORT/healthz -> exit code 0/1 (container HealthCmd)
+    send-test    one test message from every bot (through the queue of the running core)
+    check-config [core|relay]  check the environment variables and exit
+RU: Команды образа (ВСЕГДА указывайте явно):
+    core         ядро визора
+    relay        ретранслятор (вход для машин, которые не достают до ядра напрямую)
+    healthcheck  GET http://127.0.0.1:$STATUS_PORT/healthz -> код выхода 0/1 (HealthCmd контейнера)
+    send-test    по одному проверочному сообщению от каждого бота (через очередь работающего ядра)
+    check-config [core|relay]  проверить переменные окружения и выйти
 """
 
 import os
@@ -63,7 +69,8 @@ def main(argv):
     except ConfigError as e:
         print("settings error: %s" % e, file=sys.stderr)
         return 2
-    print(__doc__, file=sys.stderr)
+    lang = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    print(__doc__[4:].split("\nRU: ")[lang.startswith("ru")], file=sys.stderr)
     return 2
 
 

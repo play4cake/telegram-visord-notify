@@ -1,6 +1,9 @@
-"""In-process counters + output in the Prometheus text format (no prometheus_client).
+"""EN: In-process counters + output in the Prometheus text format (no prometheus_client).
 
-A restart resets the counters - Prometheus handles that (increase/rate account for resets).
+  A restart resets the counters - Prometheus handles that (increase/rate account for resets).
+RU: Счётчики в памяти процесса + вывод в текстовом формате Prometheus (без prometheus_client).
+
+  Перезапуск обнуляет счётчики - Prometheus с этим справляется (increase/rate учитывают сброс).
 """
 
 import threading
@@ -19,7 +22,7 @@ def _labels(d):
 class Registry:
     def __init__(self):
         self._lock = threading.Lock()
-        self._counters = {}  # name -> {label tuple: value}
+        self._counters = {}  # name -> {label tuple: value} · имя -> {кортеж меток: значение}
         self._help = {}
 
     def describe(self, name, text):
@@ -53,7 +56,9 @@ def _num(v):
 
 
 def gauge(lines, name, help_text, series):
-    """series: list of (labels dict, value)."""
+    """EN: series: list of (labels dict, value).
+    RU: series: список пар (словарь меток, значение).
+    """
     lines.append("# HELP %s %s" % (name, help_text))
     lines.append("# TYPE %s gauge" % name)
     for labels, val in series:
