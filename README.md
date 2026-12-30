@@ -29,9 +29,10 @@
 | [💻 Client tv-send](#en-client) | [💻 Клиент tv-send](#ru-client) |
 | [📊 Metrics and Grafana](#en-metrics) | [📊 Метрики и Grafana](#ru-metrics) |
 | [🧾 All settings](#en-settings) | [🧾 Все настройки](#ru-settings) |
-| [🗣️ Message language](#en-language) | [🔒 Безопасность](#ru-security) |
-| [🔒 Security](#en-security) | [🧪 Тесты](#ru-tests) |
-| [🧪 Tests](#en-tests) · [📄 License](#en-license) | [📄 Лицензия](#ru-license) |
+| [🗣️ Message language](#en-language) | [🗣️ Язык сообщений](#ru-language) |
+| [🔒 Security](#en-security) | [🔒 Безопасность](#ru-security) |
+| [🧪 Tests](#en-tests) | [🧪 Тесты](#ru-tests) |
+| [📄 License](#en-license) | [📄 Лицензия](#ru-license) |
 
 <a id="english"></a>
 
@@ -84,11 +85,16 @@ The `tv-send` client needs Python 3.8+.
 You need: Podman or Docker, a Telegram bot from [@BotFather](https://t.me/BotFather) that is a member of your
 chat (or group with topics), and the chat id.
 
-Build the image (the unit tests run during the build):
+Build the image. The unit tests run during the build.
 
 ```bash
 podman build -t localhost/telegram-visord-notify .
-# or: docker build -t telegram-visord-notify -f Containerfile .
+```
+
+The same with Docker:
+
+```bash
+docker build -t telegram-visord-notify -f Containerfile .
 ```
 
 Or take the published image `ghcr.io/play4cake/telegram-visord-notify:<version>` (from 0.4.1 on). GitHub Actions
@@ -108,10 +114,12 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
+curl -s http://127.0.0.1:9890/healthz
 ```
 
-With Docker compose the same looks like this (`REDIS_HOST=redis`):
+The last command should answer `{"ok": true, "version": "0.5.0"}`.
+
+The same with Docker compose (`REDIS_HOST=redis`):
 
 ```yaml
 services:
@@ -158,12 +166,17 @@ Make a key and its sha256:
 
 ```bash
 key=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
-printf %s "$key" | sha256sum | cut -d' ' -f1     # -> into TV_CLIENT_<NAME>
+printf %s "$key" | sha256sum | cut -d' ' -f1
 ```
 
-The key itself goes only to the client (`TV_TOKEN` of `tv-send`, a webhook header). The read key for
-`/api/recent` is made the same way (`TV_READ_TOKEN_SHA256`). Check the file with
-`podman run --rm --env-file visord.env localhost/telegram-visord-notify check-config core`.
+Put the printed sha256 into `TV_CLIENT_<NAME>`. The key itself goes only to the client (`TV_TOKEN` of `tv-send`, a
+webhook header). The read key for `/api/recent` is made the same way (`TV_READ_TOKEN_SHA256`).
+
+Check the settings file:
+
+```bash
+podman run --rm --env-file visord.env localhost/telegram-visord-notify check-config core
+```
 
 <a id="en-api"></a>
 ## 📮 3. HTTP API
@@ -202,18 +215,25 @@ The key itself goes only to the client (`TV_TOKEN` of `tv-send`, a webhook heade
 Other endpoints: `GET /healthz` (200 if Redis answers), `GET /metrics` (Prometheus),
 `GET /api/recent?limit=50` (latest alerts as JSON, header `Authorization: Bearer <read key>`).
 
-Telegram errors: 429 waits as long as Telegram asks; 401/403/404 and «chat not found» keep the message waiting until
-the bot is fixed; other 400 and 413 drop the message; unparsable HTML is resent once as plain text; a deleted topic
-falls back to General.
+What the gateway does on Telegram errors:
+
+- 429: waits as long as Telegram asks;
+- 401/403/404 and «chat not found»: the message waits until the bot is fixed;
+- other 400 and 413: the message is dropped;
+- unparsable HTML: one retry as plain text;
+- a deleted topic: the message goes to General.
 
 <a id="en-hooks"></a>
 ## 🪝 Webhooks: Uptime Kuma, Grafana, Beszel
 
-`POST /v1/hook/<kuma|grafana|beszel>` takes the system's own JSON (up to 1 MiB) and turns it into a card; from there
-on it is the same path as `/v1/send`. The client key goes in `Authorization: Bearer <key>` or, for systems that
-cannot set headers, in `?token=<key>`. `?silent=1` / `?silent=0` overrides the sound (by default cards are loud,
-recoveries included). Use a client with `override` so that the footer shows the host from the alert (Grafana: label
-`host`, or label `source` mapped through `TV_GRAFANA_HOSTS`; Beszel: the system name).
+`POST /v1/hook/<kuma|grafana|beszel>` takes the system's own JSON (up to 1 MiB) and turns it into a card. From there
+on it is the same path as `/v1/send`.
+
+- **Key**: the client key goes in `Authorization: Bearer <key>` or, for systems that cannot set headers, in
+  `?token=<key>`.
+- **Sound**: `?silent=1` / `?silent=0`. By default cards are loud, recoveries included.
+- **Host**: the footer shows the host from the alert if the client has `override`. For Grafana it is the label `host`,
+  or the label `source` mapped through `TV_GRAFANA_HOSTS`; for Beszel it is the system name.
 
 | Source | Setup | Levels |
 | --- | --- | --- |
@@ -255,7 +275,7 @@ podman run -d --name visord-relay -p 127.0.0.1:9891:9891 --env-file relay.env \
   itself speaks plain HTTP. Only `/v1/send` is accepted, `/healthz` and `/metrics` are for you.
 - It lets only known keys through (the same `TV_CLIENT_*` lines as in the core, sha256 only), at most
   `TV_RATE_PER_MIN` requests per minute per client, and forwards each request with the client's own key.
-- Core unreachable → the message is kept in `/data/spool` (writable by uid 65534; `:U` does that for Podman) and
+- If the core is unreachable, the message is kept in `/data/spool` (writable by uid 65534; `:U` does that for Podman) and
   sent in order later. The queue holds at most `TV_SPOOL_MAX` messages for at most a day.
 - If the core has been unreachable (or the queue stuck) for `TV_DOWN_ALERT_AFTER` seconds, the relay writes **once**
   directly to Telegram with `TG_BOT_TOKEN` / `TG_CHAT_ID`, and once more when the queue is delivered.
@@ -266,29 +286,48 @@ podman run -d --name visord-relay -p 127.0.0.1:9891:9891 --env-file relay.env \
 `client/tv-send` is a CLI for shell scripts, cron jobs and systemd units. Install it on a machine as root:
 
 ```bash
-sudo bash client/install.sh install      # tv-send -> /usr/local/sbin, timer telegram-visord-flush
-./deploy.sh root@server1 root@pc1 install # or over ssh to several machines
+sudo bash client/install.sh install
 ```
 
-Settings: `/etc/telegram-visord.env` (root:root 600):
+The command goes to `/usr/local/sbin`, together with the timer `telegram-visord-flush`. The same over ssh to several
+machines:
+
+```bash
+./deploy.sh root@server1 root@pc1 install
+```
+
+Settings in `/etc/telegram-visord.env` (root:root 600):
 
 ```
-TV_URL=http://192.0.2.10:9890        # the core, or the relay: https://alerts.example.com
+TV_URL=http://192.0.2.10:9890
 TV_TOKEN=<this machine's key>
-TV_FALLBACK_AFTER=600                # 0 = never bypass the gateway, only wait
+TV_FALLBACK_AFTER=600
 ```
+
+- `TV_URL`: address of the core or the relay, for example `https://alerts.example.com`.
+- `TV_TOKEN`: the key of this machine.
+- `TV_FALLBACK_AFTER`: after how many seconds to go to Telegram around the gateway; `0` means only wait.
+
+Send messages:
 
 ```bash
 echo "<b>Disk sda</b>: 3 reallocated sectors" | tv-send -s smart-check -l warn
 tv-send -s backup -l crit -t "backup failed" -d backup-db
-tv-send --status        # gateway, queue, fallback
-tv-send --test          # a test message through the gateway
 ```
 
+Check:
+
+```bash
+tv-send --status
+tv-send --test
+```
+
+`--status` shows the gateway, the queue and the fallback, `--test` sends a test message through the gateway.
+
 - Options: `-l crit|warn|info`, `-q`/`--loud` (sound), `-d KEY` + `--dedup-ttl`, `-H HOST` (override clients),
-  `-T TOPIC`, `--markup JSON` (inline buttons). Exit codes: `0` sent or queued, `1` no settings, `2` bad request
-  or the gateway rejected the key.
-- Gateway unreachable → the message waits in `/var/lib/telegram-visord/spool` (at most 200, one day). The timer
+  `-T TOPIC`, `--markup JSON` (inline buttons).
+- Exit codes: `0` sent or queued, `1` no settings, `2` bad request or the gateway rejected the key.
+- If the gateway is unreachable, the message waits in `/var/lib/telegram-visord/spool` (at most 200, one day). The timer
   `telegram-visord-flush` sends the queue once a minute, in order.
 - **Fallback**: with `TV_FALLBACK_AFTER` > 0, a message that has waited that long is sent directly to Telegram with
   the host's own bot from `TV_FALLBACK_ENV` (default `/etc/container-notify.env`: `TG_BOT_TOKEN`, `TG_CHAT_ID`,
@@ -302,12 +341,15 @@ tv-send --test          # a test message through the gateway
 <a id="en-metrics"></a>
 ## 📊 Metrics and Grafana
 
-`/metrics` of the core: `tv_received_total`, `tv_sent_total`, `tv_dropped_total`, `tv_duplicates_total`,
-`tv_rejected_total`, `tv_storm_deferred_total`, `tv_storm_digests_total`, `tv_telegram_responses_total{code}`,
-`tv_hooks_total{source,code}`, `tv_glued_total`, `tv_glue_separate_total{reason}`, `tv_delivery_seconds` (histogram),
-`tv_queue_depth`, `tv_oldest_pending_seconds`, `tv_bot_state`, `tv_client_last_seen_timestamp_seconds`, Redis memory.
-The relay: `tv_relay_requests_total`, `tv_relay_forwarded_total`, `tv_relay_spool_depth`,
-`tv_relay_spool_oldest_seconds`, `tv_relay_core_up`. Scrape them as jobs `telegram-visord` and `telegram-visord-relay`.
+Both have `/metrics`. Prometheus jobs: `telegram-visord` for the core and `telegram-visord-relay` for the relay.
+
+- Flow in the core: `tv_received_total`, `tv_sent_total`, `tv_dropped_total`, `tv_duplicates_total`, `tv_rejected_total`,
+  `tv_storm_deferred_total`, `tv_storm_digests_total`, `tv_telegram_responses_total{code}`.
+- Webhooks in the core: `tv_hooks_total{source,code}`, `tv_glued_total`, `tv_glue_separate_total{reason}`.
+- State of the core: `tv_delivery_seconds` (histogram), `tv_queue_depth`, `tv_oldest_pending_seconds`, `tv_bot_state`,
+  `tv_client_last_seen_timestamp_seconds`, Redis memory.
+- Relay: `tv_relay_requests_total`, `tv_relay_forwarded_total`, `tv_relay_spool_depth`,
+  `tv_relay_spool_oldest_seconds`, `tv_relay_core_up`.
 
 `tools/` has two generators (standard library, `GRAFANA_URL` + `GRAFANA_TOKEN` in the environment, `--print` works
 without Grafana):
@@ -335,32 +377,43 @@ Core (`core`):
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `TV_CHAT_ID` | — | chat for all bots (`-100…`) |
-| `TV_BOT_<NAME>` | — | bot token; at least one |
+| `TV_CHAT_ID` | none | chat for all bots (`-100…`), required |
+| `TV_BOT_<NAME>` | none | bot token; at least one |
 | `TV_BOT_<NAME>_CHAT` | `TV_CHAT_ID` | this bot's own chat |
-| `TV_CLIENT_<NAME>` | — | `<bot>\|<label>\|<sha256>[\|override]`; at least one |
+| `TV_CLIENT_<NAME>` | none | `<bot>\|<label>\|<sha256>[\|override]`; at least one |
 | `TV_READ_TOKEN_SHA256` | off | sha256 of the read key for `/api/recent` |
-| `TV_TOPIC_<TOPIC>` | — | `message_thread_id` of a forum topic (`INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS`) |
-| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | `127.0.0.1` / `6379` / — | Redis |
+| `TV_TOPIC_<TOPIC>` | none | `message_thread_id` of a forum topic (`INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS`) |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | `127.0.0.1` / `6379` / none | Redis |
 | `STATUS_PORT` | `9890` | HTTP port |
 | `TV_MIN_INTERVAL` | `3` | seconds between two messages of one bot |
 | `TV_DUP_WINDOW` | `60` | exact duplicates (client + service + text) within this many seconds are dropped; `0` off |
 | `TV_STORM_LIMIT` / `TV_STORM_WINDOW` | `5` / `60` | more than N non-critical messages from a service within the window → one digest; `0` off |
 | `TV_GLUE_WINDOW` | `1800` | Kuma + Grafana glue window, s; `0` off |
 | `TV_HOOK_TZ` | `+00:00` | offset of the times in webhook cards |
-| `TV_GRAFANA_HOSTS` | — | `source=label,...`: Grafana label `source` → host in the footer |
+| `TV_GRAFANA_HOSTS` | none | `source=label,...`: Grafana label `source` → host in the footer |
 | `TV_TTL_SECONDS` | `86400` | how long messages live in Redis |
 | `TV_HISTORY_MAX` | `5000` | length of the `/api/recent` history |
 | `TV_BROKEN_PAUSE` | `300` | pause before retrying a broken bot, s |
 | `TG_API_BASE` | `https://api.telegram.org` | Bot API address |
 
-Relay (`relay`): `TV_CORE_URL` (**required**, e.g. `http://192.0.2.10:9890`), `TV_CLIENT_<NAME>` (as in the core),
-`STATUS_PORT` (`9891`), `TV_SPOOL_DIR` (`/data/spool`), `TV_SPOOL_MAX` (`1000`), `TV_TTL_SECONDS` (`86400`),
-`TV_RATE_PER_MIN` (`120`), `TV_DOWN_ALERT_AFTER` (`600`), `TG_BOT_TOKEN` / `TG_CHAT_ID` (fallback bot, optional),
-`HOST_LABEL` (`relay`, footer of the fallback messages), `TG_API_BASE`.
+Relay (`relay`):
 
-Client (`tv-send`): `/etc/telegram-visord.env` with `TV_URL`, `TV_TOKEN`, `TV_FALLBACK_AFTER` (`0`); the environment
-variables `TV_CONF`, `TV_SPOOL`, `TV_FALLBACK_ENV` change the file paths.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `TV_CORE_URL` | none | address of the core, e.g. `http://192.0.2.10:9890`, required |
+| `TV_CLIENT_<NAME>` | none | as in the core; at least one |
+| `STATUS_PORT` | `9891` | HTTP port |
+| `TV_SPOOL_DIR` | `/data/spool` | queue directory |
+| `TV_SPOOL_MAX` | `1000` | how many messages fit in the queue |
+| `TV_TTL_SECONDS` | `86400` | how long a message may wait, s |
+| `TV_RATE_PER_MIN` | `120` | requests per minute per client |
+| `TV_DOWN_ALERT_AFTER` | `600` | after how many seconds to report that the core is unreachable |
+| `TG_BOT_TOKEN` / `TG_CHAT_ID` | none | fallback bot for that message, optional |
+| `HOST_LABEL` | `relay` | footer of the fallback messages |
+| `TG_API_BASE` | `https://api.telegram.org` | Bot API address |
+
+Client (`tv-send`), file `/etc/telegram-visord.env`: `TV_URL`, `TV_TOKEN` and `TV_FALLBACK_AFTER` (default `0`).
+The environment variables `TV_CONF`, `TV_SPOOL` and `TV_FALLBACK_ENV` change the file paths.
 
 <a id="en-language"></a>
 ## 🗣️ Message language
@@ -395,14 +448,22 @@ Logs, API errors and the CLI are in English.
 <a id="en-tests"></a>
 ## 🧪 Tests
 
+Without a network, with a fake Redis and Telegram:
+
 ```bash
-python3 -m unittest discover -s tests              # fake Redis and Telegram, no network
-TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live   # + a real, EMPTY test Redis
+python3 -m unittest discover -s tests
 ```
 
-The live test runs `FLUSHALL`: never point it at a Redis with data. It also expects `maxmemory 100mb` and
-`maxmemory-policy volatile-ttl`. CI runs all tests on Python 3.15 with a Redis service, the `tv-send` tests on
-Python 3.8, ShellCheck and an image build.
+One more test works with a real, **empty** test Redis:
+
+```bash
+TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live
+```
+
+It runs `FLUSHALL`: never point it at a Redis with data. It expects `maxmemory 100mb` and
+`maxmemory-policy volatile-ttl`.
+
+CI runs all tests on Python 3.15 with a Redis service, the `tv-send` tests on Python 3.8, ShellCheck and an image build.
 
 <a id="en-license"></a>
 ## 📄 License
@@ -422,7 +483,7 @@ Python 3.8, ShellCheck and an image build.
 - принимает **вебхуки Uptime Kuma, Grafana и Beszel** и превращает их в аккуратные карточки;
 - держит **очередь на каждого бота в Redis**: пока Telegram или сеть лежат, ничего не теряется, порядок сохраняется;
 - соблюдает **лимиты Telegram** (одно сообщение в 3 с на бота, `retry_after` при 429);
-- **склеивает дубли** (тот же текст за 60 с или ваш ключ `dedup`) и сводит **шторм** (больше 5 сообщений в минуту от
+- **убирает дубли** (тот же текст за 60 с или ваш ключ `dedup`) и сводит **шторм** (больше 5 сообщений в минуту от
   одной службы) в одну сводку; аварии (crit) всегда идут отдельно;
 - **склеивает алерты Kuma и Grafana** об одной цели в одну карточку;
 - выбирает **бота по клиенту** и ставит под каждым сообщением подпись «служба · хост»;
@@ -447,7 +508,7 @@ Python 3.15, только стандартная библиотека (свой 
                                               Prometheus /metrics → Grafana
 ```
 
-<p align="center"><img src="docs/architecture.png" alt="Как устроено: серверы, вебхуки мониторинга и ПК за NAT отдают алерты ядру или через ретранслятор; ядро убирает дубли, держит в Redis очередь на каждого бота и шлёт в Telegram; Prometheus и Grafana читают метрики; пунктир — запасные пути" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+<p align="center"><img src="docs/architecture.png" alt="Как устроено: серверы, вебхуки мониторинга и ПК за NAT отдают алерты ядру или через ретранслятор; ядро убирает дубли, держит в Redis очередь на каждого бота и шлёт в Telegram; Prometheus и Grafana читают метрики; пунктиром показаны запасные пути" width="100%"></p>
 
 - **Ядро** принимает, ставит в очередь и отправляет. С Redis работает только ядро; снаружи Redis быть виден не должен.
 - **Ретранслятор** не обязателен: его ставят на хост, до которого достают все клиенты, за обратный прокси с TLS.
@@ -461,15 +522,20 @@ Python 3.15, только стандартная библиотека (свой 
 Нужны Podman или Docker, бот от [@BotFather](https://t.me/BotFather), добавленный в ваш чат (или группу с темами),
 и id чата.
 
-Сборка образа (юнит-тесты гоняются при сборке):
+Соберите образ. При сборке сразу проходят юнит-тесты.
 
 ```bash
 podman build -t localhost/telegram-visord-notify .
-# или: docker build -t telegram-visord-notify -f Containerfile .
+```
+
+То же самое в Docker:
+
+```bash
+docker build -t telegram-visord-notify -f Containerfile .
 ```
 
 Или возьмите готовый образ `ghcr.io/play4cake/telegram-visord-notify:<версия>` (начиная с 0.4.1). Его собирает
-GitHub Actions из тега релиза (тесты гоняются и там) и подписывает запись о сборке. Проверьте подпись перед
+GitHub Actions из тега релиза (тесты проходят и там) и подписывает запись о сборке. Проверьте подпись перед
 запуском и подставьте это имя вместо `localhost/telegram-visord-notify` в командах ниже:
 
 ```bash
@@ -485,90 +551,149 @@ podman pod create --name visord -p 127.0.0.1:9890:9890
 podman run -d --pod visord --name visord-redis -v visord-redis:/data docker.io/library/redis:8-alpine \
   redis-server --bind 127.0.0.1 --maxmemory 100mb --maxmemory-policy volatile-ttl --appendonly yes
 podman run -d --pod visord --name visord-core --env-file visord.env localhost/telegram-visord-notify core
-curl -s http://127.0.0.1:9890/healthz      # {"ok": true, "version": "0.5.0"}
+curl -s http://127.0.0.1:9890/healthz
 ```
 
-Вариант для Docker compose — в [английской части](#en-run) (там `REDIS_HOST=redis`).
+Последняя команда должна ответить `{"ok": true, "version": "0.5.0"}`.
+
+То же самое в Docker compose (`REDIS_HOST=redis`):
+
+```yaml
+services:
+  redis:
+    image: docker.io/library/redis:8-alpine
+    command: ["redis-server", "--maxmemory", "100mb", "--maxmemory-policy", "volatile-ttl", "--appendonly", "yes"]
+    volumes: ["visord-redis:/data"]
+    restart: unless-stopped
+  core:
+    build: {context: ., dockerfile: Containerfile}
+    command: ["core"]
+    env_file: visord.env
+    environment: {REDIS_HOST: redis}
+    ports: ["127.0.0.1:9890:9890"]
+    depends_on: [redis]
+    restart: unless-stopped
+volumes:
+  visord-redis:
+```
 
 - **Настройки Redis важны**: TTL есть только у записей сообщений, поэтому при `maxmemory-policy volatile-ttl` Redis
-  вытесняет сначала те, что и так скоро истекут, и никогда — очереди. `--appendonly yes` сохраняет очередь при перезапуске.
+  вытесняет сначала те, что и так скоро истекут, а очереди не трогает. `--appendonly yes` сохраняет очередь при перезапуске.
 - Порт 9890 открывайте только туда, где клиенты (частная сеть, VPN, `127.0.0.1` + обратный прокси). Ядро говорит по
   обычному HTTP.
 - Команды образа: `core`, `relay`, `healthcheck` (`HEALTHCHECK` образа), `check-config [core|relay]`, `send-test`
   (по одному проверочному сообщению каждым ботом через очередь работающего ядра).
 
-<p align="center"><img src="docs/terminal-core.png" alt="Терминал: check-config, журнал ядра, healthz, сообщение через /v1/send, такое же ещё раз — ответ «дубль», send-test и метрики" width="90%"><br><sub>Ядро: проверка настроек, запуск, ответы API (второе такое же сообщение — дубль), проверка каждым ботом, метрики. Данные вымышленные.</sub></p>
+<p align="center"><img src="docs/terminal-core.png" alt="Терминал: check-config, журнал ядра, healthz, сообщение через /v1/send, на такое же второе сообщение ответ «дубль», send-test и метрики" width="90%"><br><sub>Ядро: проверка настроек, запуск, ответы API (второе такое же сообщение считается дублем), проверка каждым ботом, метрики. Данные вымышленные.</sub></p>
 
 <a id="ru-keys"></a>
 ## 🔑 2. Боты, клиенты и ключи
 
-- **Боты**: `TV_BOT_<ИМЯ>=<токен>`. Все боты пишут в `TV_CHAT_ID`; свой чат боту — `TV_BOT_<ИМЯ>_CHAT`. Несколько
-  ботов делят лимит Telegram, например один бот для серверов и один для ПК.
+- **Боты**: `TV_BOT_<ИМЯ>=<токен>`. Все боты пишут в `TV_CHAT_ID`; отдельный чат для бота задаёт
+  `TV_BOT_<ИМЯ>_CHAT`. Несколько ботов делят лимит Telegram, например один бот для серверов и один для ПК.
 - **Клиенты**: у каждой машины или службы свой ключ. Ядро хранит только **sha256** ключа:
   `TV_CLIENT_<ИМЯ>=<бот>|<подпись>|<sha256>[|override]`.
-  - `<бот>` — какой бот шлёт сообщения клиента;
-  - `<подпись>` — имя хоста в подписи «служба · подпись»;
+  - `<бот>`: какой бот шлёт сообщения клиента;
+  - `<подпись>`: имя хоста в подписи «служба · подпись»;
   - `override` разрешает клиенту указать в сообщении другой хост (поле `host`): для мониторинга или сборщика,
     который пишет от имени других машин. Без него `host` не учитывается.
 
-Ключ и его sha256:
+Создайте ключ и его sha256:
 
 ```bash
 key=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
-printf %s "$key" | sha256sum | cut -d' ' -f1     # -> в TV_CLIENT_<ИМЯ>
+printf %s "$key" | sha256sum | cut -d' ' -f1
 ```
 
-Сам ключ получает только клиент (`TV_TOKEN` у `tv-send`, заголовок вебхука). Ключ чтения для `/api/recent` делается
-так же (`TV_READ_TOKEN_SHA256`). Проверить файл:
-`podman run --rm --env-file visord.env localhost/telegram-visord-notify check-config core`.
+Выведенный sha256 впишите в `TV_CLIENT_<ИМЯ>`. Сам ключ получает только клиент (`TV_TOKEN` у `tv-send`, заголовок
+вебхука). Ключ чтения для `/api/recent` делается так же (`TV_READ_TOKEN_SHA256`).
+
+Проверьте файл настроек:
+
+```bash
+podman run --rm --env-file visord.env localhost/telegram-visord-notify check-config core
+```
 
 <a id="ru-api"></a>
 ## 📮 3. HTTP API
 
-`POST /v1/send` с заголовком `Authorization: Bearer <ключ клиента>`, тело до 64 КиБ. Пример тела и полный разбор
-полей — в [английской части](#en-api). Коротко:
+`POST /v1/send` с заголовком `Authorization: Bearer <ключ клиента>`, тело до 64 КиБ:
 
-- обязательны только `service` (1..64 символа, можно с версией: «backup 1.5.0» — в подписи целиком, в метриках, шторме
-  и дублях — без версии) и `text` (HTML Telegram, до 16000 символов);
-- `level`: `crit`, `warn` (по умолчанию), `info`; `silent` по умолчанию `true` только для `info`;
-- `dedup` + `dedup_ttl` (600 с) — свой ключ склейки; `topic` — тема форума (работает только с `TV_TOPIC_<ТЕМА>`);
-- `host` — подпись от имени другого хоста, только у клиента с `override`;
-- `ts` — время события; если сообщение пришло на 5+ минут позже, в подписи будет «⏳ задержано на N мин»;
-- `reply_markup` — только inline-кнопки (`url` или `callback_data`), до 4000 байт.
+```json
+{"service": "backup", "text": "<b>Backup failed</b>\nexit code 2", "level": "crit",
+ "silent": false, "dedup": "backup-db", "dedup_ttl": 600, "topic": "INFRA", "host": "server2",
+ "ts": 1766800000.0, "reply_markup": {"inline_keyboard": [[{"text": "Logs", "url": "https://example.com/logs"}]]}}
+```
 
-Ответы: 202 `{"id"}` — в очереди; 202 `{"digest": true}` — в сводку шторма; 202 `{"spooled": true}` — ретранслятор
-положил в свою очередь; 200 `{"duplicate": true}` — дубль; 400/413 — ошибка в запросе, повторять бесполезно; 401 —
-неверный ключ; 429 — ретранслятор: больше `TV_RATE_PER_MIN` в минуту; 503 — Redis недоступен, повторить позже.
+| Поле | Значение |
+| --- | --- |
+| `service` | **обязательно**, 1..64 символа. Можно с версией: `backup 1.5.0`. В подписи имя целиком, в метриках, шторме и ключах дублей без версии. |
+| `text` | **обязательно**, HTML Telegram, до 16000 символов (если с подписью больше 4096, уходит простым текстом и обрезается) |
+| `level` | `crit`, `warn` (по умолчанию) или `info` |
+| `silent` | без звука; по умолчанию `true` для `info`, иначе `false` |
+| `dedup`, `dedup_ttl` | свой ключ дубля: второе сообщение с тем же ключом за `dedup_ttl` секунд (по умолчанию 600) не отправляется |
+| `topic` | `INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS`; по умолчанию по имени службы, неизвестная идёт в `INFRA`. Работает только с `TV_TOPIC_<ТЕМА>` (темы форума), иначе General |
+| `host` | имя хоста в подписи, только для клиентов с `override` |
+| `ts` | время события (unix); если сообщение пришло на 5+ минут позже, в подписи будет «⏳ задержано на N мин» |
+| `reply_markup` | только inline-кнопки (`url` или `callback_data`), до 4000 байт |
 
-Остальное: `GET /healthz`, `GET /metrics`, `GET /api/recent?limit=50` (ключ чтения в `Authorization: Bearer`).
+| Ответ | Когда |
+| --- | --- |
+| 202 `{"id"}` | в очереди |
+| 202 `{"digest": true}` | отложено в сводку шторма |
+| 202 `{"spooled": true}` | ретранслятор положил в свою очередь (ядро недоступно) |
+| 200 `{"duplicate": true}` | дубль, не отправляется |
+| 400 / 413 | ошибка в запросе, повторять бесполезно |
+| 401 | неизвестный ключ |
+| 429 | ретранслятор: от клиента больше `TV_RATE_PER_MIN` в минуту |
+| 503 | Redis недоступен, повторите позже |
 
-Ошибки Telegram: при 429 визор ждёт, сколько просит Telegram; 401/403/404 и «chat not found» — сообщение ждёт, пока
-бота не починят; прочие 400 и 413 — выбрасывается; неразобранный HTML — один повтор простым текстом; удалённая
-тема — повтор в General.
+Другие адреса: `GET /healthz` (200, если Redis отвечает), `GET /metrics` (Prometheus),
+`GET /api/recent?limit=50` (последние алерты в JSON, заголовок `Authorization: Bearer <ключ чтения>`).
+
+Что визор делает при ошибках Telegram:
+
+- 429: ждёт, сколько просит Telegram;
+- 401/403/404 и «chat not found»: сообщение ждёт, пока бота не починят;
+- другие 400 и 413: сообщение выбрасывается;
+- неразобранный HTML: один повтор простым текстом;
+- удалённая тема: сообщение уходит в General.
 
 <a id="ru-hooks"></a>
 ## 🪝 Вебхуки: Uptime Kuma, Grafana, Beszel
 
-`POST /v1/hook/<kuma|grafana|beszel>` принимает JSON самой системы (до 1 МиБ) и делает из него карточку, дальше всё
-как у `/v1/send`. Ключ клиента — в `Authorization: Bearer <ключ>` или, если система не умеет заголовки, в
-`?token=<ключ>`. `?silent=1` / `?silent=0` задаёт звук (по умолчанию карточки со звуком, восстановления тоже).
-Клиенту нужен `override`, чтобы в подписи был хост из алерта (Grafana — метка `host` или метка `source` через
-`TV_GRAFANA_HOSTS`; Beszel — имя системы). Настройка каждой системы — в [таблице английской части](#en-hooks).
+`POST /v1/hook/<kuma|grafana|beszel>` принимает JSON самой системы (до 1 МиБ) и делает из него карточку. Дальше она
+идёт тем же путём, что и `/v1/send`.
+
+- **Ключ** клиента передаётся в `Authorization: Bearer <ключ>` или, если система не умеет заголовки, в `?token=<ключ>`.
+- **Звук** задают `?silent=1` / `?silent=0`. По умолчанию карточки приходят со звуком, восстановления тоже.
+- **Хост** в подписи берётся из алерта, если у клиента есть `override`. У Grafana это метка `host` или метка `source`,
+  переведённая через `TV_GRAFANA_HOSTS`, у Beszel имя системы.
+
+| Источник | Настройка | Уровни |
+| --- | --- | --- |
+| `kuma` | Uptime Kuma 2.x → уведомление **Webhook**, Post URL `http://<core>:9890/v1/hook/kuma`, Request Body `application/json`, Additional Headers `{"Authorization": "Bearer <key>"}` | Down → crit, Up → info |
+| `grafana` | контакт-пойнт **Webhook**, URL `http://<core>:9890/v1/hook/grafana`, заголовок Authorization: схема `Bearer`, credentials = ключ | firing → по метке `severity` (без метки → crit), resolved → info; `severity=info` означает новость, а не аварию: «🔵 <аннотация `title` или alertname>», без звука и без склейки |
+| `beszel` | адрес уведомлений `generic://<core>:9890/v1/hook/beszel?template=json&token=<key>&disabletls=yes` | down / SMART failed / N systems down → crit, выше порога → warn, up / ниже порога → info |
+
+Весь текст от источника экранируется для HTML. Время в карточках берётся по `TV_HOOK_TZ` (по умолчанию `+00:00`).
 
 **Одна карточка на цель (склейка).** Если Uptime Kuma и Grafana сообщают об одной цели, вторая карточка не приходит
 отдельно, а дописывается в первую строкой «➕ Grafana подтверждает · ЧЧ:ММ:СС».
 
-- Цель — имя монитора Kuma и метка `kuma_name`, общая для всей группы алертов Grafana. Регистр и лишние пробелы не
-  важны. Нет имени — нет склейки.
-- Склеиваются только одинаковые состояние и уровень: down к down (оба crit), up к up (оба info). Новое состояние
+- Цель определяется по имени монитора Kuma, а у Grafana по метке `kuma_name`, общей для всей группы алертов. Регистр и
+  лишние пробелы не важны. Нет имени, нет и склейки.
+- Склеиваются только одинаковые состояние и уровень: down с down (оба crit), up с up (оба info). Новое состояние
   цели закрывает окно старого.
-- Окно — `TV_GLUE_WINDOW` (по умолчанию 1800 с, `0` — выключено), отсчёт от первой карточки.
-- Первая ещё в очереди — строка уходит вместе с ней; уже отправлена — правка `editMessageText` тем же ботом.
-- Правка не звенит: если первая была без звука, а вторая — авария со звуком, вторая приходит отдельно. Не вышла
-  правка (ошибка Telegram, больше 4096 символов, первую выбросили или ей больше 47 ч) — тоже отдельно.
+- Окно задаёт `TV_GLUE_WINDOW` (по умолчанию 1800 с, `0` выключает склейку), отсчёт идёт от первой карточки.
+- Если первая карточка ещё в очереди, строка уходит вместе с ней; если уже отправлена, визор правит её
+  (`editMessageText`, тот же бот, тот же лимит).
+- Правка не звенит, поэтому если первая карточка была без звука, а вторая crit со звуком, вторая приходит отдельно. Она
+  приходит отдельно и тогда, когда правка не удалась (ошибка Telegram, больше 4096 символов, первую карточку выбросили
+  или ей больше 47 ч).
 - `/v1/send` не склеивается, только вебхуки.
 
-<p align="center"><img src="docs/cards-webhooks.png" alt="Чат Telegram: карточка Kuma «Сервис недоступен» со строкой «Grafana подтверждает», карточка «Сервис восстановлен» с простоем и карточка Beszel о загрузке процессора" width="75%"><br><sub>Карточки вебхуков: падение и восстановление от Uptime Kuma, в каждой — приклеенная строка Grafana, и порог Beszel.</sub></p>
+<p align="center"><img src="docs/cards-webhooks.png" alt="Чат Telegram: карточка Kuma «Сервис недоступен» со строкой «Grafana подтверждает», карточка «Сервис восстановлен» с простоем и карточка Beszel о загрузке процессора" width="75%"><br><sub>Карточки вебхуков: падение и восстановление от Uptime Kuma, в каждой приклеенная строка Grafana, и порог Beszel (тексты на русском, см. <a href="#ru-language">Язык сообщений</a>).</sub></p>
 
 <a id="ru-relay"></a>
 ## 🔁 Ретранслятор
@@ -581,41 +706,68 @@ podman run -d --name visord-relay -p 127.0.0.1:9891:9891 --env-file relay.env \
   -v visord-relay:/data:U localhost/telegram-visord-notify relay
 ```
 
-- Наружу — только через обратный прокси с TLS (Caddy, nginx), например `https://alerts.example.com`; сам ретранслятор
-  говорит по HTTP. Принимается только `/v1/send`, `/healthz` и `/metrics` — для вас.
-- Пропускает только известные ключи (те же строки `TV_CLIENT_*`, что у ядра), не больше `TV_RATE_PER_MIN` запросов в
-  минуту на клиента, и пересылает запрос с ключом самого клиента.
-- Ядро недоступно — сообщение ждёт в `/data/spool` (запись для uid 65534; в Podman это делает `:U`) и уходит по порядку.
-  В очереди не больше `TV_SPOOL_MAX` сообщений и не дольше суток.
+- Наружу открывайте его только через обратный прокси с TLS (Caddy, nginx), например как `https://alerts.example.com`; сам
+  ретранслятор говорит по HTTP. Из API он принимает только `/v1/send`, а `/healthz` и `/metrics` предназначены для вас.
+- Он пропускает только известные ключи (те же строки `TV_CLIENT_*`, что у ядра, только sha256), не больше
+  `TV_RATE_PER_MIN` запросов в минуту на клиента, и пересылает запрос с ключом самого клиента.
+- Если ядро недоступно, сообщение ждёт в `/data/spool` (нужна запись для uid 65534; в Podman это делает `:U`) и потом
+  уходит по порядку. В очереди не больше `TV_SPOOL_MAX` сообщений и не дольше суток.
 - Если ядро недоступно (или очередь не уходит) дольше `TV_DOWN_ALERT_AFTER` секунд, ретранслятор **один раз** пишет в
-  Telegram напрямую ботом `TG_BOT_TOKEN` / `TG_CHAT_ID`, и ещё раз — когда очередь досылана.
+  Telegram напрямую ботом `TG_BOT_TOKEN` / `TG_CHAT_ID`, и ещё раз, когда очередь доставлена.
 
 <a id="ru-client"></a>
 ## 💻 Клиент tv-send
 
-`client/tv-send` — команда для скриптов, cron и юнитов systemd. Установка на машину (root):
+`client/tv-send` пригодится в скриптах, cron и юнитах systemd. Установка на машину от root:
 
 ```bash
-sudo bash client/install.sh install      # tv-send -> /usr/local/sbin, таймер telegram-visord-flush
-./deploy.sh root@server1 root@pc1 install # или по ssh сразу на несколько машин
+sudo bash client/install.sh install
 ```
 
-Настройки — `/etc/telegram-visord.env` (root:root 600): `TV_URL` (ядро или ретранслятор), `TV_TOKEN` (ключ машины),
-`TV_FALLBACK_AFTER` (секунды до запасного пути, `0` — только ждать).
+Команда попадёт в `/usr/local/sbin`, вместе с ней ставится таймер `telegram-visord-flush`. То же самое по ssh сразу на
+несколько машин:
+
+```bash
+./deploy.sh root@server1 root@pc1 install
+```
+
+Настройки в `/etc/telegram-visord.env` (root:root 600):
+
+```
+TV_URL=http://192.0.2.10:9890
+TV_TOKEN=<ключ этой машины>
+TV_FALLBACK_AFTER=600
+```
+
+- `TV_URL`: адрес ядра или ретранслятора, например `https://alerts.example.com`.
+- `TV_TOKEN`: ключ этой машины.
+- `TV_FALLBACK_AFTER`: через сколько секунд идти в Telegram мимо визора; `0` означает только ждать.
+
+Отправка сообщений:
 
 ```bash
 echo "<b>Диск sda</b>: 3 переназначенных сектора" | tv-send -s smart-check -l warn
-tv-send --status        # визор, очередь, запасной путь
-tv-send --test          # проверочное сообщение через визор
+tv-send -s backup -l crit -t "backup failed" -d backup-db
 ```
 
-- Визор недоступен — сообщение ждёт в `/var/lib/telegram-visord/spool` (до 200 штук, сутки); таймер
+Проверка:
+
+```bash
+tv-send --status
+tv-send --test
+```
+
+`--status` показывает визор, очередь и запасной путь, `--test` шлёт проверочное сообщение через визор.
+
+- Параметры: `-l crit|warn|info`, `-q`/`--loud` (звук), `-d KEY` + `--dedup-ttl`, `-H HOST` (клиенты с override),
+  `-T TOPIC`, `--markup JSON` (inline-кнопки).
+- Коды выхода: `0` отправлено или в очереди, `1` нет настроек, `2` ошибка в запросе или визор не принял ключ.
+- Если визор недоступен, сообщение ждёт в `/var/lib/telegram-visord/spool` (до 200 штук, сутки). Таймер
   `telegram-visord-flush` досылает очередь раз в минуту по порядку.
 - **Запасной путь**: при `TV_FALLBACK_AFTER` > 0 сообщение, ждущее дольше, уходит напрямую ботом хоста из
   `TV_FALLBACK_ENV` (по умолчанию `/etc/container-notify.env`: `TG_BOT_TOKEN`, `TG_CHAT_ID`, `HOST_LABEL`) с пометкой
-  «⚠️ мимо визора». Ключ, который визор не принял (401/403), в очередь не кладётся: сообщение сразу идёт запасным путём,
-  если он есть.
-- Коды выхода: `0` — отправлено или в очереди, `1` — нет настроек, `2` — ошибка в запросе или ключ не принят.
+  «⚠️ мимо визора». С ключом, который визор не принял (401/403), сообщение в очередь не кладётся: оно сразу идёт
+  запасным путём, если он есть.
 
 <p align="center"><img src="docs/terminal-client.svg" alt="Анимированный терминал: установка tv-send, проверка, сообщение при недоступном визоре уходит в очередь, status, flush, очередь снова пуста" width="90%"><br><sub><code>tv-send</code>: установка, сообщение без сети, очередь и её досылка. Статичный кадр: <a href="docs/terminal-client.png">terminal-client.png</a>.</sub></p>
 
@@ -624,15 +776,30 @@ tv-send --test          # проверочное сообщение через �
 <a id="ru-metrics"></a>
 ## 📊 Метрики и Grafana
 
-Список метрик ядра и ретранслятора — в [английской части](#en-metrics); задания Prometheus — `telegram-visord` и
-`telegram-visord-relay`. В `tools/` два генератора (стандартная библиотека, `GRAFANA_URL` и `GRAFANA_TOKEN` в окружении,
-`--print` работает без Grafana):
+Адрес `/metrics` есть у обоих. Задания Prometheus: `telegram-visord` для ядра и `telegram-visord-relay` для ретранслятора.
 
-- `grafana-dashboard.py` — дашборд «Telegram Alerting» (состояние, поток по клиентам/службам/уровням/ботам, ответы
-  Telegram, задержка доставки, очереди, таблица последних алертов через плагин Infinity и ключ чтения);
-- `grafana-alert-rules.py` — правила «визор молчит» (ядро, очередь, бот, ретранслятор, Redis) с меткой
-  `visord_bypass="1"`: направьте её на контакт-пойнт, который пишет в Telegram **напрямую**, выше маршрута на визор.
-  Без ретранслятора — `--no-relay`.
+- Поток в ядре: `tv_received_total`, `tv_sent_total`, `tv_dropped_total`, `tv_duplicates_total`, `tv_rejected_total`,
+  `tv_storm_deferred_total`, `tv_storm_digests_total`, `tv_telegram_responses_total{code}`.
+- Вебхуки в ядре: `tv_hooks_total{source,code}`, `tv_glued_total`, `tv_glue_separate_total{reason}`.
+- Состояние ядра: `tv_delivery_seconds` (гистограмма), `tv_queue_depth`, `tv_oldest_pending_seconds`, `tv_bot_state`,
+  `tv_client_last_seen_timestamp_seconds`, память Redis.
+- Ретранслятор: `tv_relay_requests_total`, `tv_relay_forwarded_total`, `tv_relay_spool_depth`,
+  `tv_relay_spool_oldest_seconds`, `tv_relay_core_up`.
+
+В `tools/` два генератора (стандартная библиотека, `GRAFANA_URL` + `GRAFANA_TOKEN` в окружении, `--print` работает
+без Grafana):
+
+```bash
+python3 tools/grafana-dashboard.py --prom-uid <prometheus uid> --folder Monitoring
+printf %s "<read key>" | python3 tools/grafana-dashboard.py --datasource --core-url http://192.0.2.10:9890
+python3 tools/grafana-alert-rules.py --prom-uid <prometheus uid> --folder-uid <folder uid> [--no-relay]
+```
+
+- Дашборд «Telegram Alerting»: состояние ядра и ретранслятора, поток по клиентам, службам, уровням и ботам, ответы
+  Telegram, время доставки, очереди и таблица последних алертов (плагин Infinity, `/api/recent` с ключом чтения).
+- Правила алертов (ядро лежит, очередь стоит, бот сломан, ретранслятор лежит, очередь ретранслятора стоит, Redis у
+  предела) несут метку `visord_bypass="1"`: направьте её на контакт-пойнт, который пишет в Telegram **напрямую**, выше
+  маршрута на визор. Иначе сломанный визор выглядел бы как тишина.
 
 <p align="center"><img src="docs/dashboard-flow.png" alt="Дашборд Grafana Telegram Alerting: состояние ядра и ретранслятора, отправлено, выброшено, склеено, в очереди и поток алертов по клиентам, службам, уровням и ботам" width="100%"><br><sub>Верх дашборда: состояние сейчас и поток алертов.</sub></p>
 
@@ -641,34 +808,96 @@ tv-send --test          # проверочное сообщение через �
 <a id="ru-settings"></a>
 ## 🧾 Все настройки
 
-Таблица переменных ядра, ретранслятора и клиента — в [английской части](#en-settings). Обязательны: у ядра
-`TV_CHAT_ID`, хотя бы один `TV_BOT_*` и один `TV_CLIENT_*`; у ретранслятора `TV_CORE_URL` и хотя бы один `TV_CLIENT_*`;
-у клиента `TV_URL` и `TV_TOKEN`.
+Ядро (`core`):
 
-Тексты, которые визор пишет в Telegram сам (карточки вебхуков, сводки, «задержано», «мимо визора»), — на русском,
-настройки языка нет. Журналы, ошибки API и сообщения командной строки — на английском.
+| Переменная | По умолчанию | Значение |
+| --- | --- | --- |
+| `TV_CHAT_ID` | нет | чат для всех ботов (`-100…`), обязательно |
+| `TV_BOT_<ИМЯ>` | нет | токен бота; нужен хотя бы один |
+| `TV_BOT_<ИМЯ>_CHAT` | `TV_CHAT_ID` | отдельный чат этого бота |
+| `TV_CLIENT_<ИМЯ>` | нет | `<бот>\|<подпись>\|<sha256>[\|override]`; нужен хотя бы один |
+| `TV_READ_TOKEN_SHA256` | выключено | sha256 ключа чтения для `/api/recent` |
+| `TV_TOPIC_<ТЕМА>` | нет | `message_thread_id` темы форума (`INFRA SECURITY HARDWARE GITHUB NEXTCLOUD JOBS`) |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | `127.0.0.1` / `6379` / нет | Redis |
+| `STATUS_PORT` | `9890` | порт HTTP |
+| `TV_MIN_INTERVAL` | `3` | секунд между двумя сообщениями одного бота |
+| `TV_DUP_WINDOW` | `60` | точные дубли (клиент + служба + текст) за столько секунд отбрасываются; `0` выключает |
+| `TV_STORM_LIMIT` / `TV_STORM_WINDOW` | `5` / `60` | больше N некритичных сообщений службы за окно сводятся в одну сводку; `0` выключает |
+| `TV_GLUE_WINDOW` | `1800` | окно склейки Kuma + Grafana, с; `0` выключает |
+| `TV_HOOK_TZ` | `+00:00` | смещение времени в карточках вебхуков |
+| `TV_GRAFANA_HOSTS` | нет | `source=подпись,...`: метка Grafana `source` → хост в подписи |
+| `TV_TTL_SECONDS` | `86400` | сколько сообщения живут в Redis |
+| `TV_HISTORY_MAX` | `5000` | длина истории `/api/recent` |
+| `TV_BROKEN_PAUSE` | `300` | пауза перед новой попыткой сломанного бота, с |
+| `TG_API_BASE` | `https://api.telegram.org` | адрес Bot API |
+
+Ретранслятор (`relay`):
+
+| Переменная | По умолчанию | Значение |
+| --- | --- | --- |
+| `TV_CORE_URL` | нет | адрес ядра, например `http://192.0.2.10:9890`, обязательно |
+| `TV_CLIENT_<ИМЯ>` | нет | как у ядра; нужен хотя бы один |
+| `STATUS_PORT` | `9891` | порт HTTP |
+| `TV_SPOOL_DIR` | `/data/spool` | папка очереди |
+| `TV_SPOOL_MAX` | `1000` | сколько сообщений помещается в очередь |
+| `TV_TTL_SECONDS` | `86400` | сколько сообщение может ждать, с |
+| `TV_RATE_PER_MIN` | `120` | запросов в минуту на клиента |
+| `TV_DOWN_ALERT_AFTER` | `600` | через сколько секунд сообщить, что ядро недоступно |
+| `TG_BOT_TOKEN` / `TG_CHAT_ID` | нет | запасной бот для этого сообщения, по желанию |
+| `HOST_LABEL` | `relay` | подпись запасных сообщений |
+| `TG_API_BASE` | `https://api.telegram.org` | адрес Bot API |
+
+Клиент (`tv-send`), файл `/etc/telegram-visord.env`: `TV_URL`, `TV_TOKEN` и `TV_FALLBACK_AFTER` (по умолчанию `0`).
+Переменные окружения `TV_CONF`, `TV_SPOOL` и `TV_FALLBACK_ENV` меняют пути к файлам.
+
+<a id="ru-language"></a>
+## 🗣️ Язык сообщений
+
+Тексты, которые визор пишет в Telegram сам, **на русском**; настройки языка нет. Ваш собственный `text` уходит как
+есть. Что вы увидите:
+
+| Текст | Когда |
+| --- | --- |
+| 🔴 СЕРВИС НЕДОСТУПЕН / 🟢 СЕРВИС ВОССТАНОВЛЕН | сервис упал / снова работает (карточки Kuma и Grafana) |
+| 🔵 … / ☑️ Закрыто: … | новость Grafana с `severity=info` / она закрыта |
+| ⏱ С … / ✅ Восстановлено в … / ⏳ Простой: … | начало, конец и длительность простоя |
+| Связь с X потеряна / восстановлена | система пропала / вернулась (Beszel) |
+| ➕ Grafana подтверждает · 12:34:56 | приклеенная строка второй карточки |
+| 🌀 Шторм: ещё N сообщ. от X за ~60 с | сводка шторма |
+| ⏳ задержано на N мин | сообщение дошло позже события |
+| мимо визора | сообщение ушло запасным путём |
+
+Журналы, ошибки API и сообщения командной строки на английском.
 
 <a id="ru-security"></a>
 ## 🔒 Безопасность
 
-- Ключи клиентов хранятся только как sha256; у каждого клиента свой ключ и своя подпись, утёкший ключ меняется, не
-  трогая остальных. Токены ботов есть только в настройках ядра (и запасного пути) и маскируются в журналах.
-- Ядро и ретранслятор говорят по обычному HTTP: ядро держите в частной сети, ретранслятор — за TLS. Ключ вебхука в
+- Ключи клиентов хранятся только как sha256; у каждого клиента свой ключ и своя подпись, поэтому утёкший ключ можно
+  заменить, не трогая остальных. Токены ботов есть только в настройках ядра (и запасного пути) и маскируются в журналах.
+- Ядро и ретранслятор говорят по обычному HTTP: ядро держите в частной сети, ретранслятор за TLS. Ключ вебхука в
   `?token=` может попасть в журналы прокси: где система умеет, передавайте ключ в заголовке.
-- `text` — HTML Telegram от доверенных клиентов; адаптеры вебхуков экранируют всё, что пришло от источника.
+- `text` принимается как HTML Telegram от доверенных клиентов; адаптеры вебхуков экранируют всё, что пришло от источника.
 - Подробно: [SECURITY.md](SECURITY.md).
 
 <a id="ru-tests"></a>
 ## 🧪 Тесты
 
+Без сети, с поддельными Redis и Telegram:
+
 ```bash
-python3 -m unittest discover -s tests              # поддельные Redis и Telegram, без сети
-TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live   # + настоящий ПУСТОЙ тестовый Redis
+python3 -m unittest discover -s tests
 ```
 
-Живой тест делает `FLUSHALL`: никогда не направляйте его на Redis с данными. Он ждёт `maxmemory 100mb` и
-`maxmemory-policy volatile-ttl`. CI гоняет все тесты на Python 3.15 с сервисом Redis, тесты `tv-send` на Python 3.8,
-ShellCheck и сборку образа.
+Ещё один тест работает с настоящим, **пустым** тестовым Redis:
+
+```bash
+TV_TEST_REDIS=127.0.0.1:6379 python3 -m unittest tests.test_redis_live
+```
+
+Он делает `FLUSHALL`: никогда не направляйте его на Redis с данными. Он ждёт `maxmemory 100mb` и
+`maxmemory-policy volatile-ttl`.
+
+CI запускает все тесты на Python 3.15 с сервисом Redis, тесты `tv-send` на Python 3.8, ShellCheck и сборку образа.
 
 <a id="ru-license"></a>
 ## 📄 Лицензия

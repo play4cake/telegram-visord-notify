@@ -3,6 +3,7 @@
 ## Unreleased
 
 - README: banner, detailed diagram, message examples, terminals (one animated), dashboard illustrations and one row of badges; `tools/render-images.sh` renders the PNG. No code changes.
+- README: the English and Russian parts now match, comments moved out of the code blocks. No code changes.
 
 ## 0.5.0 — 2026-12-29: quiet cards for Grafana news
 
