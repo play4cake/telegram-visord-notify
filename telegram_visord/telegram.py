@@ -1,13 +1,23 @@
-"""Sending to the Telegram Bot API and classifying the answer.
+"""EN: Sending to the Telegram Bot API and classifying the answer.
 
-Outcomes:
-  OK      - delivered;
-  RETRY   - network, 5xx, 429 (wait retry_after) - retry the same message, the queue waits;
-  BROKEN  - the bot or chat is broken (401/403/404, 400 «chat not found» etc.) - the message WAITS until fixed;
-  DROP    - the message itself is bad (other 400, 413) - drop it, otherwise it would block the queue forever.
-The bot token in error texts is replaced with <token>.
-0.3.0: message_id from the sendMessage answer (for gluing), edit() = editMessageText;
-«message is not modified» counts as success (the text is already the same).
+  Outcomes:
+    OK      - delivered;
+    RETRY   - network, 5xx, 429 (wait retry_after) - retry the same message, the queue waits;
+    BROKEN  - the bot or chat is broken (401/403/404, 400 «chat not found» etc.) - the message WAITS until fixed;
+    DROP    - the message itself is bad (other 400, 413) - drop it, otherwise it would block the queue forever.
+  The bot token in error texts is replaced with <token>.
+  0.3.0: message_id from the sendMessage answer (for gluing), edit() = editMessageText;
+  «message is not modified» counts as success (the text is already the same).
+RU: Отправка в Telegram Bot API и разбор ответа.
+
+  Исходы:
+    OK      - доставлено;
+    RETRY   - сеть, 5xx, 429 (ждём retry_after) - повторяем то же сообщение, очередь ждёт;
+    BROKEN  - бот или чат сломан (401/403/404, 400 «chat not found» и т.п.) - сообщение ЖДЁТ, пока не починят;
+    DROP    - плохое само сообщение (прочие 400, 413) - выбрасываем, иначе оно навсегда заняло бы очередь.
+  Токен бота в текстах ошибок заменяется на <token>.
+  0.3.0: message_id из ответа sendMessage (для склейки), edit() = editMessageText;
+  «message is not modified» считается успехом (текст уже такой).
 """
 
 import json
@@ -22,7 +32,8 @@ BOT_PROBLEM = re.compile(
     r"not enough rights|have no rights|not a member",
     re.I,
 )
-# the topic was deleted or topics were turned off - send the same message without a topic (General) at once
+# EN: the topic was deleted or topics were turned off - send the same message without a topic (General) at once
+# RU: тему удалили или темы выключили - сразу шлём то же сообщение без темы (General)
 THREAD_PROBLEM = re.compile(r"thread not found|topic_deleted|topic_closed|TOPIC_CLOSED", re.I)
 PARSE_PROBLEM = re.compile(r"can't parse entities|unsupported start tag|can't find end tag", re.I)
 NOT_MODIFIED = re.compile(r"message is not modified", re.I)
@@ -48,7 +59,9 @@ class Result:
 
 
 def classify(code, body):
-    """HTTP code + Telegram answer body -> Result."""
+    """EN: HTTP code + Telegram answer body -> Result.
+    RU: Код HTTP + тело ответа Telegram -> Result.
+    """
     desc = ""
     retry_after = 0
     message_id = 0
@@ -95,12 +108,16 @@ def send(bot, text, silent=False, parse_mode="HTML", api="https://api.telegram.o
 
 
 def edit(bot, message_id, text, parse_mode="HTML", api="https://api.telegram.org", timeout=15, reply_markup=None):
-    """0.3.0: append to a card (glue). An edit makes no sound - fine, the first card already did."""
+    """EN: 0.3.0: append to a card (glue). An edit makes no sound - fine, the first card already did.
+    RU: 0.3.0: дописать карточку (склейка). Правка идёт без звука - это нормально, первая карточка уже прозвучала.
+    """
     payload = {"chat_id": bot.chat_id, "message_id": int(message_id), "text": text,
                "disable_web_page_preview": True}
     if parse_mode:
         payload["parse_mode"] = parse_mode
-    if reply_markup:  # without reply_markup editMessageText would remove the buttons
+    # EN: without reply_markup editMessageText would remove the buttons
+    # RU: без reply_markup editMessageText убрал бы кнопки
+    if reply_markup:
         payload["reply_markup"] = reply_markup
     return _call(bot, "editMessageText", payload, api, timeout)
 

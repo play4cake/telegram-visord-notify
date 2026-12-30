@@ -1,4 +1,6 @@
-"""0.2.0: Kuma / Grafana / Beszel webhooks -> gateway message (adapters in hooks.py and core intake)."""
+"""EN: 0.2.0: Kuma / Grafana / Beszel webhooks -> gateway message (adapters in hooks.py and core intake).
+RU: 0.2.0: вебхуки Kuma / Grafana / Beszel -> сообщение визора (адаптеры в hooks.py и приём ядра).
+"""
 import json
 import threading
 import unittest
@@ -56,18 +58,18 @@ class Adapters(unittest.TestCase):
         self.assertIn("🔴 <b>СЕРВИС НЕДОСТУПЕН</b>", m["text"])
         self.assertIn("web@nextcloud \\ cloud.example.com", m["text"])
         self.assertIn("<code>https://cloud.example.com/status.php</code>", m["text"])
-        self.assertIn("ECONNREFUSED &lt;x&gt;", m["text"])        # source text is escaped
+        self.assertIn("ECONNREFUSED &lt;x&gt;", m["text"])        # source text is escaped · текст источника экранирован
         self.assertIn("⏱ С 2026-12-28 01:43:00", m["text"])
         self.assertNotIn("host", m)
 
     def test_kuma_up_port(self):
         m = hooks.kuma(KUMA_UP, TZ)
         self.assertEqual(m["level"], "info")
-        self.assertFalse(m["silent"])                            # recoveries are loud
+        self.assertFalse(m["silent"])                            # recoveries are loud · восстановления со звуком
         self.assertIn("🟢", m["text"])
         self.assertIn("<code>192.0.2.10:2456</code>", m["text"])
         self.assertIn("✅ Восстановлено в 2026-12-28 01:50:00", m["text"])
-        self.assertNotIn("📝", m["text"])                        # «OK» is not repeated
+        self.assertNotIn("📝", m["text"])                        # «OK» is not repeated · «OK» не повторяется
         self.assertIn("⏳ Простой: 1 ч 24 мин", m["text"])
 
     def test_kuma_test_button(self):
@@ -80,17 +82,19 @@ class Adapters(unittest.TestCase):
             hooks.kuma([1], TZ)
 
     def test_grafana_firing(self):
-        self.assertNotIn("host", hooks.grafana(GRAFANA_FIRING, TZ))   # no TV_GRAFANA_HOSTS map
+        # EN: no TV_GRAFANA_HOSTS map
+        # RU: нет карты TV_GRAFANA_HOSTS
+        self.assertNotIn("host", hooks.grafana(GRAFANA_FIRING, TZ))
         m = hooks.grafana(GRAFANA_FIRING, TZ, {"site-b": "vps-2"})
         self.assertEqual((m["service"], m["level"], m["host"]), ("grafana", "crit", "vps-2"))
         self.assertIn("🔴 <b>СЕРВИС НЕДОСТУПЕН</b>", m["text"])
         self.assertIn("<b>Blackbox down: blackbox</b>", m["text"])
         self.assertIn("&lt;script&gt;", m["text"])
-        self.assertIn("⏱ С 28.12 01:40:00", m["text"])          # UTC 21:40 -> +04:00
+        self.assertIn("⏱ С 28.12 01:40:00", m["text"])          # UTC 21:40 shown in +04:00 · UTC 21:40 показано в +04:00
 
     def test_grafana_mixed_and_severity(self):
         m = hooks.grafana(GRAFANA_MIXED, TZ)
-        self.assertEqual(m["level"], "warn")                     # firing with severity=warning
+        self.assertEqual(m["level"], "warn")                     # firing with severity=warning · firing с severity=warning
         self.assertNotIn("host", m)
         self.assertIn("✅ Восстановлено в 28.12 01:00:00", m["text"])
         self.assertIn("<b>cs-s #1</b>", m["text"])
@@ -110,7 +114,9 @@ class Adapters(unittest.TestCase):
                           "link": "https://beszel.example/system/host1", "linktext": "View host1"}, TZ)
         self.assertEqual((m["service"], m["level"], m["host"]), ("beszel", "crit", "host1"))
         self.assertIn("Связь с host1 потеряна", m["text"])
-        self.assertNotIn("\nConnection to host1 is down", m["text"])  # the title is not repeated
+        # EN: the title is not repeated
+        # RU: заголовок не повторяется
+        self.assertNotIn("\nConnection to host1 is down", m["text"])
         self.assertIn('<a href="https://beszel.example/system/host1">View host1</a>', m["text"])
         up = hooks.beszel({"title": "Connection to host1 is up ✅", "message": "Connection to host1 is up"}, TZ)
         self.assertEqual((up["level"], up["silent"]), ("info", False))
@@ -214,7 +220,9 @@ class CoreHooks(Base):
 
 
 class HttpHooks(Base):
-    """Through real HTTP: route /v1/hook/<source>, key in the header or ?token=."""
+    """EN: Through real HTTP: route /v1/hook/<source>, key in the header or ?token=.
+    RU: Через настоящий HTTP: маршрут /v1/hook/<источник>, ключ в заголовке или ?token=.
+    """
 
     def setUp(self):
         self.make(TV_CLIENT_HOOKS="MAIN|dc/host1|" + sha256_hex("key-hooks") + "|override")
@@ -251,16 +259,22 @@ class HttpHooks(Base):
         b2 = json.dumps(GRAFANA_FIRING).encode()
         self.assertEqual(self.post("/v1/hook/grafana?silent=bad", b2, {"Authorization": "Bearer key-hooks"}), 202)
         self.drain()
-        self.assertEqual([m["silent"] for m in self.tg.sent], [True, False])   # bad -> as the adapter set
+        # EN: bad -> as the adapter set
+        # RU: неверное значение -> как решил адаптер
+        self.assertEqual([m["silent"] for m in self.tg.sent], [True, False])
 
     def test_send_still_works(self):
         b = json.dumps({"service": "x", "text": "t"}).encode()
         self.assertEqual(self.post("/v1/send", b, {"Authorization": "Bearer key-srv1"}), 202)
-        self.assertEqual(self.post("/v1/send?token=key-srv1", b), 401)   # /v1/send takes the key only from the header
+        # EN: /v1/send takes the key only from the header
+        # RU: /v1/send берёт ключ только из заголовка
+        self.assertEqual(self.post("/v1/send?token=key-srv1", b), 401)
 
 
 class GrafanaInfoTest(unittest.TestCase):
-    """0.5.0: severity=info is news, not an outage: own header, silent, no glue."""
+    """EN: 0.5.0: severity=info is news, not an outage: own header, silent, no glue.
+    RU: 0.5.0: severity=info - новость, а не авария: своя шапка, без звука, без склейки.
+    """
     INFO = {"status": "firing", "commonLabels": {"kuma_name": "x", "severity": "info"}, "alerts": [
         {"status": "firing", "startsAt": "2026-12-27T21:00:00Z", "endsAt": "0001-01-01T00:00:00Z",
          "labels": {"alertname": "Mod update", "severity": "info", "server": "srv", "game": "valheim"},

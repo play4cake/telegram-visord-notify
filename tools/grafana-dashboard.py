@@ -1,21 +1,36 @@
 #!/usr/bin/env python3
-"""Grafana dashboard «Telegram Alerting» for telegram-visord-notify (standard library only).
+"""EN: Grafana dashboard «Telegram Alerting» for telegram-visord-notify (standard library only).
 
-Data sources:
-  Prometheus that scrapes the core (job telegram-visord) and, if you use one, the relay (job telegram-visord-relay);
-  Infinity (plugin yesoreyeram-infinity-datasource) for the table of recent alerts from the core's /api/recent.
+  Data sources:
+    Prometheus that scrapes the core (job telegram-visord) and, if you use one, the relay (job telegram-visord-relay);
+    Infinity (plugin yesoreyeram-infinity-datasource) for the table of recent alerts from the core's /api/recent.
 
-Grafana access (not needed for --print): GRAFANA_URL (e.g. http://127.0.0.1:3000) and GRAFANA_TOKEN (a service
-account token with the Editor role; the Infinity data source needs Admin) in the environment.
-A second run overwrites the dashboard.
+  Grafana access (not needed for --print): GRAFANA_URL (e.g. http://127.0.0.1:3000) and GRAFANA_TOKEN (a service
+  account token with the Editor role; the Infinity data source needs Admin) in the environment.
+  A second run overwrites the dashboard.
 
-  grafana-dashboard.py --prom-uid <uid> [--folder <title>]   create/update the dashboard
-  grafana-dashboard.py --print                               only print the dashboard JSON
-  grafana-dashboard.py --prom-uid <uid> --check              run the panel queries through Prometheus
-  printf '%s' "<read key>" | grafana-dashboard.py --datasource --core-url http://192.0.2.10:9890
-        create/update the Infinity data source (the read key goes to secureJsonData and is never printed)
+    grafana-dashboard.py --prom-uid <uid> [--folder <title>]   create/update the dashboard
+    grafana-dashboard.py --print                               only print the dashboard JSON
+    grafana-dashboard.py --prom-uid <uid> --check              run the panel queries through Prometheus
+    printf '%s' "<read key>" | grafana-dashboard.py --datasource --core-url http://192.0.2.10:9890
+          create/update the Infinity data source (the read key goes to secureJsonData and is never printed)
+RU: Дашборд Grafana «Telegram Alerting» для telegram-visord-notify (только стандартная библиотека).
+
+  Источники данных:
+    Prometheus, который опрашивает ядро (job telegram-visord) и, если он есть, ретранслятор (job telegram-visord-relay);
+    Infinity (плагин yesoreyeram-infinity-datasource) для таблицы последних алертов из /api/recent ядра.
+
+  Доступ к Grafana (для --print не нужен): GRAFANA_URL (например http://127.0.0.1:3000) и GRAFANA_TOKEN (токен
+  сервисного аккаунта с ролью Editor; источнику данных Infinity нужна Admin) в окружении.
+  Повторный запуск перезаписывает дашборд.
+
+    grafana-dashboard.py --prom-uid <uid> [--folder <название>]   создать/обновить дашборд
+    grafana-dashboard.py --print                               только вывести JSON дашборда
+    grafana-dashboard.py --prom-uid <uid> --check              выполнить запросы панелей через Prometheus
+    printf '%s' "<ключ чтения>" | grafana-dashboard.py --datasource --core-url http://192.0.2.10:9890
+          создать/обновить источник Infinity (ключ чтения идёт в secureJsonData и никогда не выводится)
 """
-# ruff: noqa: E501 - long lines here are Grafana JSON literals; wrapping them reads worse
+# ruff: noqa: E501 - long Grafana JSON literals, wrapping them reads worse · длинные JSON Grafana, с переносами хуже
 import argparse
 import json
 import os
@@ -24,7 +39,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap = argparse.ArgumentParser(description=__doc__[4:].split("\nRU: ")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--print", action="store_true", help="print the dashboard JSON and exit")
 ap.add_argument("--check", action="store_true", help="run every Prometheus panel query once")
 ap.add_argument("--datasource", action="store_true", help="create/update the Infinity data source (read key on stdin)")

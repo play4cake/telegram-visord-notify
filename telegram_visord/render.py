@@ -1,6 +1,9 @@
-"""Message layout: «service · host» in italics at the bottom, the Telegram limit of 4096, previews for Grafana.
+"""EN: Message layout: «service · host» in italics at the bottom, the Telegram limit of 4096, previews for Grafana.
 
-Footer format since 0.1.1: «service · host» in italics (was «🖥 host · service»).
+  Footer format since 0.1.1: «service · host» in italics (was «🖥 host · service»).
+RU: Вид сообщения: «служба · хост» курсивом внизу, лимит Telegram 4096, превью для Grafana.
+
+  Вид подписи с 0.1.1: «служба · хост» курсивом (было «🖥 хост · служба»).
 """
 
 import html
@@ -21,7 +24,9 @@ def footer(label, service, via=""):
 
 
 def compose(text, label, service, via=""):
-    """-> (text, parse_mode). Over 4096 - cut the plain text without HTML (otherwise tags could break)."""
+    """EN: -> (text, parse_mode). Over 4096 - cut the plain text without HTML (otherwise tags could break).
+    RU: -> (текст, parse_mode). Больше 4096 - режем простой текст без HTML (иначе теги могли бы сломаться).
+    """
     foot = footer(label, service, via)
     full = (text or "").rstrip() + foot
     if len(full) <= TG_LIMIT:
@@ -35,7 +40,9 @@ def compose(text, label, service, via=""):
 
 
 def plain(text, label, service, via=""):
-    """Fallback when Telegram could not parse the HTML: the same text without markup."""
+    """EN: Fallback when Telegram could not parse the HTML: the same text without markup.
+    RU: Запасной вариант, если Telegram не смог разобрать HTML: тот же текст без разметки.
+    """
     body = strip_tags(text).rstrip()
     foot = strip_tags(footer(label, service, via))
     room = TG_LIMIT - len(foot)

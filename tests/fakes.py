@@ -1,4 +1,6 @@
-"""Fake Redis (exactly the commands the gateway uses) and fake Telegram for tests without network."""
+"""EN: Fake Redis (exactly the commands the gateway uses) and fake Telegram for tests without network.
+RU: Поддельный Redis (ровно те команды, что использует визор) и поддельный Telegram для тестов без сети.
+"""
 
 import time
 
@@ -7,10 +9,10 @@ from telegram_visord import telegram
 
 class FakeRedis:
     def __init__(self):
-        self.kv = {}       # key -> bytes
-        self.exp = {}      # key -> expiry time
-        self.lists = {}    # key -> list[bytes]
-        self.hashes = {}   # key -> dict
+        self.kv = {}       # key -> bytes · ключ -> bytes
+        self.exp = {}      # key -> expiry time · ключ -> время истечения
+        self.lists = {}    # key -> list[bytes] · ключ -> list[bytes]
+        self.hashes = {}   # key -> dict · ключ -> dict
         self.up = True
         self.now = time.time
 
@@ -141,8 +143,11 @@ class FakeRedis:
 
 
 class FakeTelegram:
-    """Answers from a script: a list of Result; when it runs out - OK. Remembers what was sent.
-    0.3.0: hands out message_id (101, 102, ...); edit() - editMessageText with its own script edit_script."""
+    """EN: Answers from a script: a list of Result; when it runs out - OK. Remembers what was sent.
+      0.3.0: hands out message_id (101, 102, ...); edit() - editMessageText with its own script edit_script.
+    RU: Отвечает по сценарию: список Result; когда он кончился - OK. Запоминает отправленное.
+      0.3.0: выдаёт message_id (101, 102, ...); edit() - editMessageText со своим сценарием edit_script.
+    """
 
     def __init__(self, script=None, edit_script=None):
         self.script = list(script or [])

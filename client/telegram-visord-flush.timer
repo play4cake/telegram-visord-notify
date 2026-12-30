@@ -1,4 +1,5 @@
-# telegram-visord-notify: flush the tv-send queue once a minute.
+# EN: telegram-visord-notify: flush the tv-send queue once a minute.
+# RU: telegram-visord-notify: раз в минуту дослать очередь tv-send.
 [Unit]
 Description=telegram-visord: flush the alert queue once a minute
 

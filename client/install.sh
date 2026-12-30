@@ -1,10 +1,16 @@
 #!/bin/bash
-# install.sh - telegram-visord-notify client on a server or PC (run as root from the folder with the client files).
-#   install    tv-send -> /usr/local/sbin, queue flush timer telegram-visord-flush (once a minute)
-#   test       test message through the gateway (tv-send --test)
-#   status     settings, queue, timer
-#   uninstall  remove tv-send, the timer and the queue (/etc/telegram-visord.env is KEPT - it holds the machine key)
-# The machine key is placed separately: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
+# EN: install.sh - telegram-visord-notify client on a server or PC (run as root from the folder with the client files).
+#     install    tv-send -> /usr/local/sbin, queue flush timer telegram-visord-flush (once a minute)
+#     test       test message through the gateway (tv-send --test)
+#     status     settings, queue, timer
+#     uninstall  remove tv-send, the timer and the queue (/etc/telegram-visord.env is KEPT - it holds the machine key)
+#   The machine key is placed separately: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
+# RU: install.sh - клиент telegram-visord-notify на сервере или ПК (запускать от root из папки с файлами клиента).
+#     install    tv-send -> /usr/local/sbin, таймер досылки очереди telegram-visord-flush (раз в минуту)
+#     test       проверочное сообщение через визор (tv-send --test)
+#     status     настройки, очередь, таймер
+#     uninstall  убрать tv-send, таймер и очередь (/etc/telegram-visord.env ОСТАЁТСЯ - там ключ машины)
+#   Ключ машины кладётся отдельно: /etc/telegram-visord.env (root:root 600): TV_URL=, TV_TOKEN=, TV_FALLBACK_AFTER=
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "root is required" >&2; exit 1; }
@@ -37,5 +43,7 @@ uninstall)
   systemctl daemon-reload
   echo "removed (key file /etc/telegram-visord.env kept)" ;;
 *)
-  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in ru*) l=RU ;; *) l=EN ;; esac
+  awk -v l="$l:" 'NR > 1 && !/^#/ {exit} /^# (EN|RU): / {on = $2 == l; sub(/(EN|RU): /, "")} on {sub(/^# ?/, ""); print}' "$0"
+  exit 2 ;;
 esac

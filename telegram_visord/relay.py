@@ -1,13 +1,23 @@
-"""Relay: entry point for machines that cannot reach the core directly (for example home PCs behind NAT, reached
-through a public reverse proxy) -> forwards to the core over a private network.
+"""EN: Relay: entry point for machines that cannot reach the core directly (for example home PCs behind NAT, reached
+  through a public reverse proxy) -> forwards to the core over a private network.
 
-The relay:
-  - lets only known keys through (sha256 from TV_CLIENT_*), at most TV_RATE_PER_MIN per client;
-  - forwards the request to the core as is (+ field ts, so the core can show «⏳ задержано» if it was queued);
-  - core unreachable (network, 5xx) -> keeps the message in its own queue on disk (/data/spool), sends in order;
-  - core silent for longer than TV_DOWN_ALERT_AFTER -> writes to Telegram ONCE, directly with its own bot (a fallback
-    path around the gateway), and once more when the core is back.
-HTTP (port STATUS_PORT, 9891): POST /v1/send, GET /healthz, GET /metrics.
+  The relay:
+    - lets only known keys through (sha256 from TV_CLIENT_*), at most TV_RATE_PER_MIN per client;
+    - forwards the request to the core as is (+ field ts, so the core can show «⏳ задержано» if it was queued);
+    - core unreachable (network, 5xx) -> keeps the message in its own queue on disk (/data/spool), sends in order;
+    - core silent for longer than TV_DOWN_ALERT_AFTER -> writes to Telegram ONCE, directly with its own bot (a fallback
+      path around the gateway), and once more when the core is back.
+  HTTP (port STATUS_PORT, 9891): POST /v1/send, GET /healthz, GET /metrics.
+RU: Ретранслятор: вход для машин, которые не достают до ядра напрямую (например домашние ПК за NAT, доступ через
+  публичный обратный прокси) -> пересылает ядру по частной сети.
+
+  Ретранслятор:
+    - пускает только известные ключи (sha256 из TV_CLIENT_*), не больше TV_RATE_PER_MIN на клиента;
+    - пересылает запрос ядру как есть (+ поле ts, чтобы ядро могло показать «⏳ задержано», если сообщение ждало);
+    - ядро недоступно (сеть, 5xx) -> держит сообщение в своей очереди на диске (/data/spool), досылает по порядку;
+    - ядро молчит дольше TV_DOWN_ALERT_AFTER -> ОДИН раз пишет в Telegram напрямую своим ботом (запасной
+      путь мимо визора) и ещё раз, когда ядро вернулось.
+  HTTP (порт STATUS_PORT, 9891): POST /v1/send, GET /healthz, GET /metrics.
 """
 
 import itertools
@@ -28,8 +38,10 @@ from .core import MAX_BODY
 from .metrics import Registry, gauge
 
 
-# queue file name: nanoseconds + a process counter -> order by name = order of arrival (names made of
-# «milliseconds-random» within one millisecond sorted out of order - found by a test)
+# EN: queue file name: nanoseconds + a process counter -> order by name = order of arrival (names made of
+#   «milliseconds-random» within one millisecond sorted out of order - found by a test)
+# RU: имя файла очереди: наносекунды + счётчик процесса -> порядок по имени = порядок приёма (имена вида
+#   «миллисекунды-случайное» в пределах одной миллисекунды сортировались не по порядку - нашёл тест)
 _SEQ = itertools.count()
 
 
@@ -49,7 +61,9 @@ def log(msg):
 
 
 def http_post(url, token, body, timeout=8):
-    """-> (code, body). Code 0 - network."""
+    """EN: -> (code, body). Code 0 - network.
+    RU: -> (код, тело). Код 0 - сеть.
+    """
     req = urllib.request.Request(url, data=body, headers={
         "Content-Type": "application/json", "Authorization": "Bearer " + token, "X-TV-Via": "relay"})
     try:
@@ -81,18 +95,24 @@ class Relay:
         self.stop = threading.Event()
         self._sleep = sleep or (lambda s: self.stop.wait(s))
         self.reg = Registry()
-        # the shared lock covers only file operations and counters, NOT requests to the core (otherwise
-        # incoming requests waited up to 8 s x queue, tv-send timed out and kept its own copy -> duplicates).
+        # EN: the shared lock covers only file operations and counters, NOT requests to the core (otherwise
+        #   incoming requests waited up to 8 s x queue, tv-send timed out and kept its own copy -> duplicates).
+        # RU: общая блокировка закрывает только файловые операции и счётчики, НЕ запросы к ядру (иначе входящие
+        #   запросы ждали до 8 с x очередь, tv-send по таймауту сохранял свою копию -> дубли).
         self.lock = threading.Lock()
-        self.flush_lock = threading.Lock()  # one flush at a time; meanwhile new messages go to the queue end
+        # EN: one flush at a time; meanwhile new messages go to the queue end
+        # RU: досылка одна за раз; новое в это время идёт в конец очереди
+        self.flush_lock = threading.Lock()
         self.rate = {}
         self.core_up = True
         self.down_since = 0.0
-        self.last_code = None  # last failed answer of the core while flushing - for the warning text
+        # EN: last failed answer of the core while flushing - for the warning text
+        # RU: последний неудачный ответ ядра при досылке - для текста предупреждения
+        self.last_code = None
         self.alerted = False
         os.makedirs(cfg.spool_dir, mode=0o700, exist_ok=True)
 
-    # --- disk queue ----------------------------------------------------------------------------------------------
+    # --- disk queue · очередь на диске ---------------------------------------------------------------------------
     def spool_files(self):
         try:
             return sorted(f for f in os.listdir(self.cfg.spool_dir) if f.endswith(".json"))
@@ -122,7 +142,9 @@ class Relay:
             pass
 
     def flush(self):
-        """Sends the queue in order. True if the queue is empty. One flush at a time (a second call - False at once)."""
+        """EN: Sends the queue in order. True if the queue is empty. One flush at a time (a second call - False at once).
+        RU: Досылает очередь по порядку. True, если очередь пуста. Одна досылка за раз (второй вызов - сразу False).
+        """
         if not self.flush_lock.acquire(blocking=False):
             return False
         try:
@@ -150,8 +172,10 @@ class Relay:
                 self._unlink(name)
                 self.reg.inc("tv_relay_forwarded_total", path="spool")
                 continue
-            # 401/403 - the core does not know the client key (revoked/not added). Such a message used to stay at
-            # the head of the queue forever and block all others. Now it is dropped with a metric and a log line.
+            # EN: 401/403 - the core does not know the client key (revoked/not added). Such a message used to stay at
+            #   the head of the queue forever and block all others. Now it is dropped with a metric and a log line.
+            # RU: 401/403 - ядро не знает ключ клиента (отозван/не добавлен). Раньше такое сообщение навсегда оставалось
+            #   во главе очереди и держало все остальные. Теперь оно выбрасывается с метрикой и строкой в журнале.
             if code in (400, 401, 403, 413):
                 self._unlink(name)
                 self.reg.inc("tv_relay_spool_dropped_total", reason=str(code))
@@ -159,14 +183,18 @@ class Relay:
                     log("the core rejected the client key (%d) - queued message dropped" % code)
                 continue
             self.last_code = code
-            if code == 0:  # network; 5xx/429 with a live /healthz - the core is «alive but not accepting» (see check)
+            # EN: network; 5xx/429 with a live /healthz - the core is «alive but not accepting» (see check)
+            # RU: сеть; 5xx/429 при живом /healthz - ядро «живо, но не принимает» (см. check)
+            if code == 0:
                 self._mark(False)
-            return False  # core unreachable / busy (429) - wait for the next check
+            # EN: core unreachable / busy (429) - wait for the next check
+            # RU: ядро недоступно / занято (429) - ждём следующей проверки
+            return False
         self.last_code = None
         self._mark(True)
         return True
 
-    # --- intake ---------------------------------------------------------------------------------------------------
+    # --- intake · приём -------------------------------------------------------------------------------------------
     def _allowed(self, client):
         minute = int(time.time() // 60)
         with self.lock:
@@ -188,14 +216,17 @@ class Relay:
         if not self._allowed(client.name):
             self.reg.inc("tv_relay_requests_total", client=client.name, result="rate")
             return 429, {"error": "too many requests"}
-        try:  # event time - so the core can show the delay if the message waited in a queue
+        # EN: event time - so the core can show the delay if the message waited in a queue
+        # RU: время события - чтобы ядро могло показать задержку, если сообщение ждало в очереди
+        try:
             p = json.loads(body.decode("utf-8"))
             if isinstance(p, dict) and "ts" not in p:
                 p["ts"] = round(time.time(), 3)
                 body = json.dumps(p, ensure_ascii=False).encode("utf-8")
         except (ValueError, UnicodeDecodeError):
-            pass  # the core will answer 400 itself
-        # while the queue is not empty or a flush is running - new messages go to the end, never ahead of old ones
+            pass  # the core will answer 400 itself · ядро само ответит 400
+        # EN: while the queue is not empty or a flush is running - new messages go to the end, never ahead of old ones
+        # RU: пока очередь не пуста или идёт досылка - новые сообщения в конец, никогда не впереди старых
         if not self.flush_lock.locked() and not self.spool_files():
             code, resp = self.post(self.cfg.core_url + "/v1/send", token, body)
             if code and code < 500 and code != 429:
@@ -213,7 +244,7 @@ class Relay:
         self.reg.inc("tv_relay_requests_total", client=client.name, result="spooled")
         return 202, {"spooled": True}
 
-    # --- core alive? ----------------------------------------------------------------------------------------------
+    # --- core alive? · ядро живо? ---------------------------------------------------------------------------------
     def _mark(self, up):
         with self.lock:
             now = time.time()
@@ -234,8 +265,10 @@ class Relay:
         if up:
             self.flush()
         now = time.time()
-        # warn not only on «core down» but also on the queue age - the core may answer /healthz but not accept
-        # (503 Redis, 429), while the core_up flag flips and used to reset the countdown.
+        # EN: warn not only on «core down» but also on the queue age - the core may answer /healthz but not accept
+        #   (503 Redis, 429), while the core_up flag flips and used to reset the countdown.
+        # RU: предупреждаем не только по «ядро лежит», но и по возрасту очереди - ядро может отвечать на /healthz, но не
+        #   принимать (503 Redis, 429), а флаг core_up при этом мигает и раньше сбрасывал отсчёт.
         down_for = now - self.down_since if not self.core_up else 0.0
         stuck = max(down_for, self.oldest_age(now))
         if not self.alerted and stuck >= self.cfg.down_alert_after:

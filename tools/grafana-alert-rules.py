@@ -1,19 +1,32 @@
 #!/usr/bin/env python3
-"""Grafana alert rules «the gateway is silent» for telegram-visord-notify (standard library only).
+"""EN: Grafana alert rules «the gateway is silent» for telegram-visord-notify (standard library only).
 
-These signals must reach you AROUND the gateway: if the rules went through telegram-visord, a broken gateway would
-look like silence. Every rule carries the label visord_bypass="1": in the Grafana notification policy add a route
-for that label to a contact point that writes to Telegram directly, ABOVE the route that sends to the gateway.
+  These signals must reach you AROUND the gateway: if the rules went through telegram-visord, a broken gateway would
+  look like silence. Every rule carries the label visord_bypass="1": in the Grafana notification policy add a route
+  for that label to a contact point that writes to Telegram directly, ABOVE the route that sends to the gateway.
 
-Grafana access (not needed for --print): GRAFANA_URL (e.g. http://127.0.0.1:3000) and GRAFANA_TOKEN (a service
-account token with the Editor role) in the environment. A second run overwrites the rules.
+  Grafana access (not needed for --print): GRAFANA_URL (e.g. http://127.0.0.1:3000) and GRAFANA_TOKEN (a service
+  account token with the Editor role) in the environment. A second run overwrites the rules.
 
-  grafana-alert-rules.py --folder-uid <uid> --prom-uid <uid>   create/update the rule group
-  grafana-alert-rules.py --print                               only print the rules
-  grafana-alert-rules.py --prom-uid <uid> --check              evaluate the expressions now: what would fire
-Without a relay add --no-relay (otherwise «relay down» fires all the time).
+    grafana-alert-rules.py --folder-uid <uid> --prom-uid <uid>   create/update the rule group
+    grafana-alert-rules.py --print                               only print the rules
+    grafana-alert-rules.py --prom-uid <uid> --check              evaluate the expressions now: what would fire
+  Without a relay add --no-relay (otherwise «relay down» fires all the time).
+RU: Правила алертов Grafana «визор молчит» для telegram-visord-notify (только стандартная библиотека).
+
+  Эти сигналы должны доходить до вас МИМО визора: если бы правила шли через telegram-visord, сломанный визор
+  выглядел бы как тишина. У каждого правила метка visord_bypass="1": добавьте в политику уведомлений Grafana маршрут
+  для этой метки на контакт-пойнт, который пишет в Telegram напрямую, ВЫШЕ маршрута, который шлёт в визор.
+
+  Доступ к Grafana (для --print не нужен): GRAFANA_URL (например http://127.0.0.1:3000) и GRAFANA_TOKEN (токен
+  сервисного аккаунта с ролью Editor) в окружении. Повторный запуск перезаписывает правила.
+
+    grafana-alert-rules.py --folder-uid <uid> --prom-uid <uid>   создать/обновить группу правил
+    grafana-alert-rules.py --print                               только вывести правила
+    grafana-alert-rules.py --prom-uid <uid> --check              вычислить выражения сейчас: что сработало бы
+  Без ретранслятора добавьте --no-relay (иначе «relay down» горит постоянно).
 """
-# ruff: noqa: E501 - long lines here are Grafana JSON literals; wrapping them reads worse
+# ruff: noqa: E501 - long Grafana JSON literals, wrapping them reads worse · длинные JSON Grafana, с переносами хуже
 import argparse
 import json
 import os
@@ -22,7 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap = argparse.ArgumentParser(description=__doc__[4:].split("\nRU: ")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--print", action="store_true", help="print the rules and exit")
 ap.add_argument("--check", action="store_true", help="evaluate the expressions once through Prometheus")
 ap.add_argument("--folder-uid", default=os.environ.get("TV_FOLDER_UID", ""), help="uid of the Grafana folder for the rules")
@@ -37,10 +50,12 @@ ap.add_argument("--label", action="append", default=[], metavar="KEY=VALUE", hel
 args = ap.parse_args()
 
 DS = args.prom_uid
-# (uid, title, expression, operator, threshold, for, summary, description)
+# EN: (uid, title, expression, operator, threshold, for, summary, description)
+# RU: (uid, заголовок, выражение, оператор, порог, for, кратко, описание)
 RULES = [
     ("tg-visord-core-down", "telegram visord core down",
-     # no metric at all (container not running) = 0: fires then too
+     # EN: no metric at all (container not running) = 0: fires then too
+     # RU: метрики нет совсем (контейнер не запущен) = 0: тогда тоже срабатывает
      f'min(max(up{{job="{args.job}"}}) * max(tv_redis_up)) or vector(0)', "lt", 1, "5m",
      "The Telegram alert gateway is not working (core or its Redis) - service alerts do not arrive",
      "Clients keep their queues; with TV_FALLBACK_AFTER they send directly with their own bots («мимо визора») "
@@ -94,7 +109,8 @@ def make(uid, title, expr, op, thr, dur, summary, desc):
                 {"refId": "C", "queryType": "", "relativeTimeRange": rng, "datasourceUid": "__expr__",
                  "model": {"conditions": [{"evaluator": {"params": [thr], "type": op}}], "expression": "B", "intervalMs": 1000,
                            "maxDataPoints": 43200, "refId": "C", "type": "threshold"}}],
-            # «core/relay not working» is caught through vector(0); for the others no data = nothing waits = OK
+            # EN: «core/relay not working» is caught through vector(0); for the others no data = nothing waits = OK
+            # RU: «ядро/ретранслятор не работает» ловится через vector(0); для остальных нет данных = ничего не ждёт = OK
             "noDataState": "OK", "execErrState": "Error", "for": dur, "isPaused": False,
             "annotations": {"summary": summary, "description": desc, "dashboardUid": args.dashboard_uid},
             "labels": dict(LABELS)}

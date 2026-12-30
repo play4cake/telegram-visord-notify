@@ -1,6 +1,9 @@
-"""Against a real Redis (only when TV_TEST_REDIS=host:port is set; skipped during the image build).
+"""EN: Against a real Redis (only when TV_TEST_REDIS=host:port is set; skipped during the image build).
 
-Checks what the fake Redis cannot confirm: MULTI/EXEC, BLMOVE, KEEPTTL, EXPIRE NX, maxmemory.
+  Checks what the fake Redis cannot confirm: MULTI/EXEC, BLMOVE, KEEPTTL, EXPIRE NX, maxmemory.
+RU: Против настоящего Redis (только когда задан TV_TEST_REDIS=host:port; при сборке образа пропускается).
+
+  Проверяет то, что поддельный Redis подтвердить не может: MULTI/EXEC, BLMOVE, KEEPTTL, EXPIRE NX, maxmemory.
 """
 
 import json
@@ -38,11 +41,13 @@ class TestLive(unittest.TestCase):
         self.assertEqual(mid, resp["id"])
         self.core.process(self.cfg.bots["MAIN"], mid)
         self.assertEqual(self.core.store.get(mid)["status"], "sent")
-        self.assertGreater(self.r.execute("TTL", "tv:msg:" + mid), 0)  # KEEPTTL kept the expiry
+        self.assertGreater(self.r.execute("TTL", "tv:msg:" + mid), 0)  # KEEPTTL kept the expiry · KEEPTTL сохранил срок
         self.assertEqual(self.core.store.depth("MAIN"), 0)
 
     def test_glue_cycle(self):
-        """0.3.0: MULTI with DEL + SET NX + GET, appended lines list with TTL, glue before sending and by edit."""
+        """EN: 0.3.0: MULTI with DEL + SET NX + GET, appended lines list with TTL, glue before sending and by edit.
+        RU: 0.3.0: MULTI с DEL + SET NX + GET, список дописанных строк с TTL, склейка до отправки и правкой.
+        """
         from tests.test_glue import KUMA_DOWN, grafana
         c1, o1 = self.core.accept_hook("kuma", "k", json.dumps(KUMA_DOWN).encode())
         c2, o2 = self.core.accept_hook("grafana", "k", json.dumps(grafana()).encode())
@@ -57,7 +62,8 @@ class TestLive(unittest.TestCase):
         self.assertEqual(len(self.tg.sent), 1)
         self.assertIn("Grafana подтверждает", self.tg.sent[0]["text"])
         self.assertEqual(self.core.store.get(o2["id"])["status"], "glued")
-        # the same target in state up removes the down key
+        # EN: the same target in state up removes the down key
+        # RU: та же цель в состоянии up снимает ключ down
         from tests.test_glue import kuma_up
         self.core.accept_hook("kuma", "k", json.dumps(kuma_up()).encode())
         self.assertEqual(self.r.execute("EXISTS", keys[0]), 0)

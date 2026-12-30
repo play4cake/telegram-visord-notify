@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   test:
-    # the same Python as the image (Containerfile)
+    # EN: the same Python as the image (Containerfile)
+    # RU: тот же Python, что и в образе (Containerfile)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container: python:3.15-slim
@@ -30,7 +31,8 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
   client-py38:
-    # the oldest Python the tv-send client supports (README: 3.8+)
+    # EN: the oldest Python the tv-send client supports (README: 3.8+)
+    # RU: самый старый Python, который поддерживает клиент tv-send (README: 3.8+)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container: python:3.8-slim@sha256:1d52838af602b4b5a831beb13a0e4d073280665ea7be7f69ce2382f29c5a613f
